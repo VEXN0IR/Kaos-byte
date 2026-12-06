@@ -28,6 +28,37 @@ struct View {
   int kb_row, kb_col;     // the key picked (keyboard.h)
   bool kb_caps;
   bool start_hint;        // START gives the figure a nickname (the drawn menu)
+  bool edit_hint;         // L3 opens the on-TV Skylanders Save Editor
+
+  // On-TV Skylanders Save Editor (L3 on a figure), while it's up:
+  struct EditorView {
+    bool open;
+    int tab;               // 0 = STATS, 1 = UPGRADES, 2 = BACKUPS & TOOLS
+    int row;               // highlighted item in the active tab
+    bool dirty;            // unsaved edits pending
+    int protection;        // 0=none, 1=swap_bottom, 2=soft_warn, 3=hard_lock
+    bool unlocked;         // user unlocked soft_warn override
+    char prot_reason[80];
+    char status_msg[80];
+    bool status_bad;
+    bool is_swapper;
+    bool safe_mode;
+    unsigned short char_id;
+    unsigned short variant_id;
+    int crc_t0, crc_a0, crc_a1, crc_a2, crc_a3;  // 0=EMPTY, 1=PASS, -1=FAIL
+    int gold, level, total_xp, xp_ssa, xp_giants, xp_swap, hero_points, playtime_hrs;
+    int hat_id;
+    char hat_name[32];
+    char in_game_nick[16];
+    int path;              // 0=None, 1=Path A, 2=Path B
+    unsigned short upgrades;
+    unsigned char extra_upgrades;
+    int ssa_heroics_count;
+    bool giants_heroics_all;
+    int backup_count;
+    int backup_slot[6];
+    char backup_label[6][64];
+  } ed;
 };
 
 enum Action { kAdd, kSwap, kRemove, kClear };

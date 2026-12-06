@@ -1016,3 +1016,84 @@ bool FigureLibrary::Save(int id, const sp::u8* data) {
   }
   return util::WriteAll(path, data, sp::kFigureSize, false);
 }
+
+namespace {
+void FlattenRel(const char* rel, char* out, size_t cap) {
+  strncpy_s(out, cap, rel, _TRUNCATE);
+  for (char* p = out; *p; ++p) {
+    if (*p == '\\' || *p == '/' || *p == ':') *p = '_';
+  }
+}
+void EditorBackupPath(const char* root, const char* rel, int slot, char* out, size_t cap) {
+  char flat[FigureLibrary::kRelLen];
+  FlattenRel(rel, flat, sizeof(flat));
+  if (slot == 0) sprintf_s(out, cap, "%s\\EditorBackups\\%s.orig.bak", root, flat);
+  else sprintf_s(out, cap, "%s\\EditorBackups\\%s.%d.bak", root, flat, slot);
+}
+}  // namespace
+
+bool FigureLibrary::BackupBeforeEdit(int id) {
+  if (id < 0 || id >= count_) return false;
+  char path[MAX_PATH];
+  FullPath(id, path, sizeof(path));
+  static sp::u8 cur[sp::kFigureSize];
+  if (!util::ReadExact(path, cur, sp::kFigureSize)) return false;
+  char dir[MAX_PATH];
+  sprintf_s(dir, sizeof(dir), "%s\\EditorBackups", root_);
+  CreateDirectory(dir, NULL);
+  // Preserve first-ever original snapshot (.orig.bak)
+  char orig_path[MAX_PATH];
+  EditorBackupPath(root_, entries_[id].rel, 0, orig_path, sizeof(orig_path));
+  if (!util::FileExists(orig_path)) {
+    util::WriteAll(orig_path, cur, sp::kFigureSize, true);
+  }
+  // Shift rolling history: 4->5, 3->4, 2->3, 1->2, then write cur -> 1
+  static sp::u8 tmp[sp::kFigureSize];
+  for (int s = 4; s >= 1; --s) {
+    char src_p[MAX_PATH], dst_p[MAX_PATH];
+    EditorBackupPath(root_, entries_[id].rel, s, src_p, sizeof(src_p));
+    EditorBackupPath(root_, entries_[id].rel, s + 1, dst_p, sizeof(dst_p));
+    if (util::ReadExact(src_p, tmp, sp::kFigureSize)) {
+      util::WriteAll(dst_p, tmp, sp::kFigureSize, false);
+    }
+  }
+  char slot1[MAX_PATH];
+  EditorBackupPath(root_, entries_[id].rel, 1, slot1, sizeof(slot1));
+  return util::WriteAll(slot1, cur, sp::kFigureSize, false);
+}
+
+bool FigureLibrary::HasEditorBackup(int id, int slot) const {
+  if (id < 0 || id >= count_ || slot < 0 || slot > 5) return false;
+  char bp[MAX_PATH];
+  EditorBackupPath(root_, entries_[id].rel, slot, bp, sizeof(bp));
+  if (util::FileExists(bp)) return true;
+  if (slot == 0) {
+    char flat[kRelLen], legacy[MAX_PATH];
+    FlattenRel(entries_[id].rel, flat, sizeof(flat));
+    sprintf_s(legacy, sizeof(legacy), "%s\\Backups\\%s.bak", root_, flat);
+    return util::FileExists(legacy);
+  }
+  return false;
+}
+
+bool FigureLibrary::LoadEditorBackup(int id, int slot, sp::u8* out) const {
+  if (id < 0 || id >= count_ || slot < 0 || slot > 5) return false;
+  char bp[MAX_PATH];
+  EditorBackupPath(root_, entries_[id].rel, slot, bp, sizeof(bp));
+  if (util::ReadExact(bp, out, sp::kFigureSize)) return true;
+  if (slot == 0) {
+    char flat[kRelLen], legacy[MAX_PATH];
+    FlattenRel(entries_[id].rel, flat, sizeof(flat));
+    sprintf_s(legacy, sizeof(legacy), "%s\\Backups\\%s.bak", root_, flat);
+    return util::ReadExact(legacy, out, sp::kFigureSize);
+  }
+  return false;
+}
+
+bool FigureLibrary::RestoreEditorBackup(int id, int slot) {
+  static sp::u8 buf[sp::kFigureSize];
+  if (!LoadEditorBackup(id, slot, buf)) return false;
+  char path[MAX_PATH];
+  FullPath(id, path, sizeof(path));
+  return util::WriteAll(path, buf, sp::kFigureSize, false);
+}

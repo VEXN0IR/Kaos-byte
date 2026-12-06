@@ -60,7 +60,7 @@ CXXFLAGS := $(TARGET_FLAGS) -std=c++11 -O2 -ffreestanding -fno-builtin -nostdlib
   -Iinclude -I$(SRC)/core -I$(SRC)/xbox
 ASFLAGS := $(TARGET_FLAGS)
 
-PLUGIN_SRCS := $(SRC)/core/portal_core.cpp $(SRC)/core/remote_http.cpp $(SRC)/core/collections.cpp $(SRC)/xbox/config.cpp \
+PLUGIN_SRCS := $(SRC)/core/portal_core.cpp $(SRC)/core/remote_http.cpp $(SRC)/core/collections.cpp $(SRC)/core/sky_editor.cpp $(SRC)/xbox/config.cpp \
   $(SRC)/xbox/figures.cpp $(SRC)/xbox/remote.cpp \
   $(SRC)/xbox/hooks.cpp $(SRC)/xbox/main.cpp $(SRC)/xbox/util.cpp $(SRC)/xbox/elements.cpp \
   $(SRC)/xbox/menu_pop.cpp $(SRC)/xbox/overlay.cpp $(SRC)/xbox/overlay_render.cpp \

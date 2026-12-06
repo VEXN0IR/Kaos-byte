@@ -59,17 +59,20 @@ volatile LONG g_rev = 0;  // goes up whenever the rift changes (Changed(), from 
 // after kHeadRoom bytes, so the server can put the response headers right in front and send the
 // whole response in one go. The connection that posted it holds the slot until it's sent.
 enum { kMailIdle = 0, kMailWaiting, kMailAnswered };
-enum { kApiCap = 24 * 1024, kHeadRoom = 512 };
+enum { kApiCap = 24 * 1024, kHeadRoom = 512, kBodyCap = 1024 };
 sp::Lock g_mail_lock;
 volatile int g_mail_state = kMailIdle;  // (volatile: Waiting() looks without the lock)
 char g_mail_path[64];
 char g_mail_query[256];
+char g_mail_body[kBodyCap];
+int g_mail_body_len = -1;  // -1 = GET, >= 0 = POST body length
+const char* g_mail_ctype = "application/json";
 char g_mail_out[kHeadRoom + kApiCap];
 int g_mail_len = -1;
 int g_mail_owner = -1;  // connection using the slot (server thread only)
 
 // ---- connections (server thread only) ----
-enum { kMaxConns = 8, kRequestCap = 2048, kSmallCap = 640 };
+enum { kMaxConns = 8, kRequestCap = 4096, kSmallCap = 640 };
 const DWORD kIdleMs = 60000;      // a quiet connection is closed after this (the phone usually first)
 const DWORD kRequestMs = 10000;   // a request has to arrive in full within this
 const DWORD kPingMs = 5000;       // an event stream hears something at least this often
@@ -99,6 +102,8 @@ struct Conn {
   DWORD file_pos, file_left;
   char api_path[64];
   char api_query[256];
+  char api_body[kBodyCap];
+  int api_body_len;
   bool stream;      // an event stream (GET /api/events)
   LONG stream_rev;  // the g_rev it last sent (-1: nothing yet)
   LONG pending_rev; // the g_rev its state was asked for at
@@ -185,13 +190,22 @@ void HandleRequest(int i) {
     }
     return;
   }
+  const int clen = rh::ContentLength(c.request, end);
+  if (clen < 0 || clen > kBodyCap || end + clen > kRequestCap) {
+    c.keep_alive = false;
+    RespondSmall(c, 400, "Bad request");
+    return;
+  }
+  if (c.request_len < end + clen) return;  // wait for the full POST body
   char method[8], path[256], query[256];
   const bool ok = rh::ParseRequestLine(c.request, end, method, sizeof(method), path, sizeof(path),
                                        query, sizeof(query));
   c.keep_alive = ok && !rh::WantsClose(c.request, end);
+  if (clen > 0) memcpy(c.api_body, c.request + end, clen);
   // Whatever followed this request (a pipelined next one) waits its turn.
-  memmove(c.request, c.request + end, c.request_len - end);
-  c.request_len -= end;
+  const int total = end + clen;
+  memmove(c.request, c.request + total, c.request_len - total);
+  c.request_len -= total;
   c.request_started = GetTickCount();
   if (!ok) {
     RespondSmall(c, 400, "Bad request");
@@ -229,6 +243,7 @@ void HandleRequest(int i) {
     }
     strncpy_s(c.api_path, sizeof(c.api_path), path, _TRUNCATE);
     strncpy_s(c.api_query, sizeof(c.api_query), query, _TRUNCATE);
+    c.api_body_len = post ? clen : -1;
     c.state = kWaitApi;  // posted to the worker when the slot is free (PumpApi)
   } else if (!strcmp(path, "/favicon.ico")) {
     RespondSmall(c, 404, "No icon");
@@ -256,7 +271,8 @@ void PumpApi() {
         return;
       }
       char head[kHeadRoom];
-      const int n = rh::ResponseHeader(head, sizeof(head), 200, "application/json",
+      const char* ctype = g_mail_ctype ? g_mail_ctype : "application/json";
+      const int n = rh::ResponseHeader(head, sizeof(head), 200, ctype,
                                        (unsigned)g_mail_len, rh::kNoStore, c.keep_alive);
       char* start = g_mail_out + kHeadRoom - n;
       memcpy(start, head, n);
@@ -289,6 +305,9 @@ void PumpApi() {
     if (c.state != kWaitApi) continue;
     strncpy_s(g_mail_path, sizeof(g_mail_path), c.api_path, _TRUNCATE);
     strncpy_s(g_mail_query, sizeof(g_mail_query), c.api_query, _TRUNCATE);
+    g_mail_body_len = c.api_body_len;
+    if (c.api_body_len > 0) memcpy(g_mail_body, c.api_body, c.api_body_len);
+    g_mail_ctype = "application/json";
     g_mail_len = -1;
     g_mail_owner = k;
     g_mail_state = kMailWaiting;
@@ -300,6 +319,8 @@ void PumpApi() {
     if (c.state != kStreaming || c.stream_rev == rev) continue;
     strncpy_s(g_mail_path, sizeof(g_mail_path), "/api/state", _TRUNCATE);
     g_mail_query[0] = 0;
+    g_mail_body_len = -1;
+    g_mail_ctype = "application/json";
     g_mail_len = -1;
     g_mail_owner = k;
     g_mail_state = kMailWaiting;
@@ -677,7 +698,9 @@ void Service(ApiHandler handler) {
   sp::Guard g(g_mail_lock);
   if (g_mail_state != kMailWaiting) return;
   // (2 bytes kept free after the answer, for an event stream's closing blank line)
-  g_mail_len = handler(g_mail_path, g_mail_query, g_mail_out + kHeadRoom, kApiCap - 2);
+  g_mail_ctype = "application/json";
+  g_mail_len = handler(g_mail_path, g_mail_query, g_mail_body_len >= 0 ? g_mail_body : NULL,
+                       g_mail_body_len, g_mail_out + kHeadRoom, kApiCap - 2, &g_mail_ctype);
   g_mail_state = kMailAnswered;
 }
 
