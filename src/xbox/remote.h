@@ -11,9 +11,11 @@
 
 namespace remote {
 
-// Answers one API call ("/api/state", "/api/list", "/api/do") on the worker thread: writes JSON
-// into out (at most cap bytes) and returns its length, or -1 for an unknown call.
-typedef int (*ApiHandler)(const char* path, const char* query, char* out, int cap);
+// Answers one API call ("/api/state", "/api/list", "/api/do", "/api/dump") on the worker thread:
+// writes the response into out (at most cap bytes) and returns its length, or -1 for 404.
+// body_len is -1 for GET and >= 0 for POST. *content_type defaults to "application/json".
+typedef int (*ApiHandler)(const char* path, const char* query, const char* body, int body_len,
+                          char* out, int cap, const char** content_type);
 
 // Starts the server thread: it waits `delay_ms` (so the game sets up its own networking first),
 // then listens on `port` (falling back to 8080 if that's taken). `root` is the data folder.

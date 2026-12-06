@@ -28,6 +28,7 @@
 #include "remote.h"
 #include "util.h"
 #include "../core/collections.h"
+#include "../core/sky_editor.h"
 #include "../core/remote_http.h"
 #include "keyboard.h"
 #if defined(SKYPORTAL_MENU_POP)
@@ -511,6 +512,7 @@ Menu g_menu = {0, -1, 0, 0, 0, 0, 0, false};
 // The nickname keyboard of the full-screen menu (START on a figure).
 struct Keyboard {
   bool open;
+  bool for_editor;                   // true = editing in-game UTF-16LE nickname inside Save Editor
   int id;                            // the figure being named
   char text[coll::kNickMax + 1];
   int row, col;                      // the key picked
@@ -519,6 +521,27 @@ struct Keyboard {
   DWORD repeat_at;                   // D-pad auto-repeat
 };
 Keyboard g_kb;
+
+#if defined(SKYPORTAL_MENU_DRAWN)
+struct TvEditor {
+  bool open;
+  int id;
+  int tab;                           // 0=Stats, 1=Upgrades, 2=Backups & Tools
+  int row;
+  bool dirty;
+  bool unlocked;                     // override for SoftWarn (Imaginators/Vehicles)
+  bool safe_mode;
+  skyed::u8 dec[skyed::kDumpSize];
+  skyed::FigureInfo info;
+  char status_msg[80];
+  bool status_bad;
+  int backup_count;
+  int backup_slot[6];
+  char backup_label[6][64];
+  DWORD repeat_at;
+};
+TvEditor g_ed;
+#endif
 
 #if defined(SKYPORTAL_MENU_DRAWN)
 const bool kBrowseToasts = false;  // the drawn panel shows the selection and portal state
@@ -767,6 +790,55 @@ void GetView(int pos, View* out) {
   }
 #if defined(SKYPORTAL_MENU_DRAWN)
   out->start_hint = out->id >= 0 && !(g_set.modifier & XINPUT_GAMEPAD_START);
+  out->edit_hint = out->id >= 0;
+  out->ed.open = g_ed.open;
+  if (g_ed.open) {
+    if (g_ed.id >= 0) out->name = g_library.Name(g_ed.id);
+    out->ed.tab = g_ed.tab;
+    out->ed.row = g_ed.row;
+    out->ed.dirty = g_ed.dirty;
+    out->ed.protection = (int)g_ed.info.protection;
+    out->ed.unlocked = g_ed.unlocked;
+    strncpy_s(out->ed.prot_reason, sizeof(out->ed.prot_reason), g_ed.info.prot_reason ? g_ed.info.prot_reason : "", _TRUNCATE);
+    strncpy_s(out->ed.status_msg, sizeof(out->ed.status_msg), g_ed.status_msg, _TRUNCATE);
+    out->ed.status_bad = g_ed.status_bad;
+    out->ed.is_swapper = g_ed.info.is_swap_top || g_ed.info.is_swap_bottom;
+    out->ed.safe_mode = g_ed.safe_mode;
+    out->ed.char_id = g_ed.info.char_id;
+    out->ed.variant_id = g_ed.info.variant_id;
+    skyed::AllCrcs crcs;
+    skyed::CheckAllCrcs(g_ed.dec, &crcs);
+    out->ed.crc_t0 = crcs.t0.ok ? 1 : -1;
+    out->ed.crc_a0 = crcs.a0.empty ? 0 : ((crcs.a0.t1.ok && crcs.a0.t2.ok && crcs.a0.t3.ok) ? 1 : -1);
+    out->ed.crc_a1 = crcs.a1.empty ? 0 : ((crcs.a1.t1.ok && crcs.a1.t2.ok && crcs.a1.t3.ok) ? 1 : -1);
+    out->ed.crc_a2 = crcs.a2.empty ? 0 : (crcs.a2.t6.ok ? 1 : -1);
+    out->ed.crc_a3 = crcs.a3.empty ? 0 : (crcs.a3.t6.ok ? 1 : -1);
+    skyed::Stats st;
+    skyed::ReadStats(g_ed.dec, &st);
+    out->ed.gold = (int)st.gold;
+    out->ed.level = st.level;
+    out->ed.total_xp = (int)st.total_xp;
+    out->ed.xp_ssa = (int)st.xp_ssa;
+    out->ed.xp_giants = (int)st.xp_giants;
+    out->ed.xp_swap = (int)st.xp_swap;
+    out->ed.hero_points = (int)st.hero_points;
+    out->ed.playtime_hrs = (int)(st.playtime / 3600u);
+    out->ed.hat_id = (int)st.hat_id;
+    strncpy_s(out->ed.hat_name, sizeof(out->ed.hat_name), skyed::FindHatName(st.hat_id), _TRUNCATE);
+    strncpy_s(out->ed.in_game_nick, sizeof(out->ed.in_game_nick), st.nick, _TRUNCATE);
+    out->ed.path = !(st.upgrades & 1) ? 0 : ((st.upgrades & 2) ? 2 : 1);
+    out->ed.upgrades = st.upgrades;
+    out->ed.extra_upgrades = st.extra_upgrades;
+    int hc = 0;
+    for (int b = 0; b < 32; ++b) if ((st.heroics >> b) & 1u) ++hc;
+    out->ed.ssa_heroics_count = hc;
+    out->ed.giants_heroics_all = (st.giants_heroics & 0x03FFFFu) == 0x03FFFFu;
+    out->ed.backup_count = g_ed.backup_count;
+    for (int bi = 0; bi < g_ed.backup_count && bi < 6; ++bi) {
+      out->ed.backup_slot[bi] = g_ed.backup_slot[bi];
+      strncpy_s(out->ed.backup_label[bi], sizeof(out->ed.backup_label[bi]), g_ed.backup_label[bi], _TRUNCATE);
+    }
+  }
 #endif
 }
 
@@ -917,6 +989,7 @@ void DrawnRefresh() {
 
 void DrawnClose() {
   g_kb.open = false;  // a nickname being typed is let go
+  g_ed.open = false;
   overlay::Close();
   g_drawn.wait_release = true;
   g_drawn.wait_pad = g_drawn.pad;
@@ -938,6 +1011,20 @@ void KeyboardOpen() {
 }
 
 void KeyboardClose(bool save) {
+  if (g_kb.for_editor) {
+    if (save && g_ed.open) {
+      skyed::Stats st;
+      skyed::ReadStats(g_ed.dec, &st);
+      strncpy_s(st.nick, sizeof(st.nick), g_kb.text, skyed::kNickMax);
+      skyed::ApplyStats(g_ed.dec, st, g_ed.safe_mode);
+      g_ed.dirty = true;
+      strncpy_s(g_ed.status_msg, sizeof(g_ed.status_msg), "Updated in-game nickname (Press X to Save)", _TRUNCATE);
+      g_ed.status_bad = false;
+    }
+    g_kb.for_editor = false;
+    g_kb.open = false;
+    return;
+  }
   if (save && g_coll.SetNick(g_kb.id, g_kb.text)) {
     const char* nick = g_coll.Nick(g_kb.id);
     if (nick[0]) util::Log("Nickname: %s is \"%s\"", g_library.Rel(g_kb.id), nick);
@@ -1017,6 +1104,430 @@ bool KeyboardHandle(WORD pressed, WORD buttons, DWORD now) {
   if (pressed & XINPUT_GAMEPAD_Y) { g_kb.caps = !g_kb.caps; g_kb.caps_once = false; changed = true; }
   return changed;
 }
+
+// ---- On-TV Skylanders Save Editor (L3 on a figure) ----
+void EditorSetStatus(const char* msg, bool bad) {
+  strncpy_s(g_ed.status_msg, sizeof(g_ed.status_msg), msg ? msg : "", _TRUNCATE);
+  g_ed.status_bad = bad;
+}
+
+void EditorRefreshBackups() {
+  g_ed.backup_count = 0;
+  if (g_ed.id < 0) return;
+  static skyed::u8 b_raw[skyed::kDumpSize], b_dec[skyed::kDumpSize];
+  for (int slot = 0; slot <= 5 && g_ed.backup_count < 6; ++slot) {
+    if (!g_library.HasEditorBackup(g_ed.id, slot)) continue;
+    int idx = g_ed.backup_count++;
+    g_ed.backup_slot[idx] = slot;
+    if (g_library.LoadEditorBackup(g_ed.id, slot, b_raw)) {
+      bool we = false, wf = false;
+      skyed::DetectAndDecrypt(b_raw, b_dec, &we, &wf);
+      skyed::Stats st;
+      skyed::ReadStats(b_dec, &st);
+      if (slot == 0) {
+        sprintf_s(g_ed.backup_label[idx], sizeof(g_ed.backup_label[idx]),
+                  "ORIGINAL (First)  |  %s  |  %u Gold",
+                  wf ? "Virgin" : (st.level > 0 ? "Saved" : "Lv 1"), (unsigned)st.gold);
+        if (!wf) {
+          sprintf_s(g_ed.backup_label[idx], sizeof(g_ed.backup_label[idx]),
+                    "ORIGINAL (First)  |  Lv %d  |  %u Gold", st.level, (unsigned)st.gold);
+        }
+      } else {
+        sprintf_s(g_ed.backup_label[idx], sizeof(g_ed.backup_label[idx]),
+                  "BACKUP #%d%s  |  Lv %d  |  %u Gold", slot, slot == 1 ? " (Latest)" : "",
+                  st.level, (unsigned)st.gold);
+      }
+    } else {
+      sprintf_s(g_ed.backup_label[idx], sizeof(g_ed.backup_label[idx]),
+                slot == 0 ? "ORIGINAL (First)" : "BACKUP #%d", slot);
+    }
+  }
+}
+
+void EditorOpen() {
+  const int id = SelectedId();
+  if (id < 0) return;
+  FlushWrites();
+  static skyed::u8 raw[skyed::kDumpSize];
+  if (!g_library.Load(id, raw)) return;
+  memset(&g_ed, 0, sizeof(g_ed));
+  g_ed.open = true;
+  g_ed.id = id;
+  bool was_enc = false, was_fresh = false;
+  skyed::DetectAndDecrypt(raw, g_ed.dec, &was_enc, &was_fresh);
+  skyed::ClassifyFigure(g_ed.dec, g_library.GetCategory(id), g_library.Game(id), &g_ed.info);
+  EditorRefreshBackups();
+  util::Log("Menu: opened Save Editor for %s (ID %u, prot=%d)", g_library.Name(id),
+            (unsigned)g_ed.info.char_id, (int)g_ed.info.protection);
+}
+
+bool EditorLocked() {
+  return g_ed.info.protection == skyed::kProtHardLock ||
+         (g_ed.info.protection == skyed::kProtSoftWarn && !g_ed.unlocked);
+}
+
+void EditorSaveToXbox() {
+  if (g_ed.id < 0) return;
+  if (EditorLocked()) {
+    EditorSetStatus("Figure is protected! Unlock or use Backups tab.", true);
+    return;
+  }
+  const int slot = g_portal.FindTag(g_ed.id);
+  const bool was_on = slot >= 0;
+  if (was_on) g_portal.Remove(slot);
+  FlushWrites();
+  g_library.BackupBeforeEdit(g_ed.id);
+  static skyed::u8 enc[skyed::kDumpSize];
+  skyed::EncryptDump(g_ed.dec, enc);
+  if (!g_library.Save(g_ed.id, enc)) {
+    if (was_on) PlaceFigure(g_ed.id, false);
+    EditorSetStatus("Failed to write figure file on HDD!", true);
+    return;
+  }
+  if (was_on) {
+    CancelSwap();
+    g_swap.id = g_ed.id;
+    g_swap.removed = true;
+    g_swap.removal_seen = false;
+    g_swap.toast = false;
+  }
+  g_ed.dirty = false;
+  EditorRefreshBackups();
+  EditorSetStatus(was_on ? "Backed up, saved to Xbox & reloading on Rift!" : "Backed up & saved to Xbox!", false);
+  util::Log("Menu: saved edited dump for %s", g_library.Rel(g_ed.id));
+  MenuChanged();
+}
+
+void EditorRevertSlot(int slot) {
+  if (g_ed.id < 0) return;
+  const int pslot = g_portal.FindTag(g_ed.id);
+  const bool was_on = pslot >= 0;
+  if (was_on) g_portal.Remove(pslot);
+  FlushWrites();
+  if (!g_library.RestoreEditorBackup(g_ed.id, slot)) {
+    if (was_on) PlaceFigure(g_ed.id, false);
+    EditorSetStatus("Couldn't restore backup!", true);
+    return;
+  }
+  static skyed::u8 raw[skyed::kDumpSize];
+  if (g_library.Load(g_ed.id, raw)) {
+    bool we = false, wf = false;
+    skyed::DetectAndDecrypt(raw, g_ed.dec, &we, &wf);
+  }
+  if (was_on) {
+    CancelSwap();
+    g_swap.id = g_ed.id;
+    g_swap.removed = true;
+    g_swap.removal_seen = false;
+    g_swap.toast = false;
+  }
+  g_ed.dirty = false;
+  EditorRefreshBackups();
+  char msg[80];
+  if (slot == 0) strcpy(msg, "Reverted to ORIGINAL backup!");
+  else sprintf_s(msg, sizeof(msg), "Reverted to Backup #%d!", slot);
+  EditorSetStatus(msg, false);
+  util::Log("Menu: reverted %s to backup slot %d", g_library.Rel(g_ed.id), slot);
+  MenuChanged();
+}
+
+int EditorMaxRows(int tab) {
+  if (tab == 0) return 9;
+  if (tab == 1) return 15;
+  return g_ed.backup_count + 2;
+}
+
+bool EditorHandle(WORD pressed, WORD buttons, bool lt_pressed, bool rt_pressed, DWORD now) {
+  const WORD kDirs = XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT |
+                     XINPUT_GAMEPAD_DPAD_RIGHT;
+  WORD dirs = (WORD)(pressed & kDirs);
+  if (dirs) {
+    g_ed.repeat_at = now + 360;
+  } else if ((buttons & kDirs) && (int)(now - g_ed.repeat_at) >= 0) {
+    dirs = (WORD)(buttons & kDirs);
+    g_ed.repeat_at = now + 110;
+  }
+
+  // Close editor
+  if (pressed & (XINPUT_GAMEPAD_B | XINPUT_GAMEPAD_BACK)) {
+    g_ed.open = false;
+    return true;
+  }
+  // Tab switching (LB / RB)
+  if (pressed & XINPUT_GAMEPAD_LEFT_SHOULDER) {
+    g_ed.tab = (g_ed.tab + 2) % 3;
+    g_ed.row = 0;
+    EditorSetStatus("", false);
+    return true;
+  }
+  if (pressed & XINPUT_GAMEPAD_RIGHT_SHOULDER) {
+    g_ed.tab = (g_ed.tab + 1) % 3;
+    g_ed.row = 0;
+    EditorSetStatus("", false);
+    return true;
+  }
+  // START toggles SoftWarn override
+  if ((pressed & XINPUT_GAMEPAD_START) && g_ed.info.protection == skyed::kProtSoftWarn) {
+    g_ed.unlocked = !g_ed.unlocked;
+    EditorSetStatus(g_ed.unlocked ? "Override UNLOCKED (be careful!)" : "Safety shield RE-LOCKED", false);
+    return true;
+  }
+  // X = Save to Xbox
+  if (pressed & XINPUT_GAMEPAD_X) {
+    EditorSaveToXbox();
+    return true;
+  }
+  // Y = Quick Auto-Max (Path A)
+  if (pressed & XINPUT_GAMEPAD_Y) {
+    if (EditorLocked()) {
+      EditorSetStatus("Figure is protected! Unlock or use Backups tab.", true);
+    } else {
+      skyed::AutoMax(g_ed.dec, false, g_ed.safe_mode, g_ed.info);
+      g_ed.dirty = true;
+      EditorSetStatus("Auto-Maxed (Path A)! Press X to Save to Xbox.", false);
+    }
+    return true;
+  }
+
+  const int max_rows = EditorMaxRows(g_ed.tab);
+  bool changed = false;
+
+  // Navigation (Up/Down; on Upgrades 2-col grid, Left/Right moves between columns too)
+  if (g_ed.tab == 1) {
+    if (dirs & XINPUT_GAMEPAD_DPAD_UP) {
+      if (g_ed.row == 0) g_ed.row = 13;
+      else if (g_ed.row <= 2) g_ed.row = 0;
+      else g_ed.row -= 2;
+      changed = true;
+    }
+    if (dirs & XINPUT_GAMEPAD_DPAD_DOWN) {
+      if (g_ed.row == 0) g_ed.row = 1;
+      else if (g_ed.row >= 13) g_ed.row = 0;
+      else g_ed.row += 2;
+      changed = true;
+    }
+    if ((dirs & (XINPUT_GAMEPAD_DPAD_LEFT | XINPUT_GAMEPAD_DPAD_RIGHT)) && g_ed.row > 0) {
+      g_ed.row = (g_ed.row & 1) ? g_ed.row + 1 : g_ed.row - 1;
+      changed = true;
+    }
+  } else {
+    if (dirs & XINPUT_GAMEPAD_DPAD_UP) {
+      g_ed.row = (g_ed.row + max_rows - 1) % max_rows;
+      changed = true;
+    }
+    if (dirs & XINPUT_GAMEPAD_DPAD_DOWN) {
+      g_ed.row = (g_ed.row + 1) % max_rows;
+      changed = true;
+    }
+  }
+  if (g_ed.row >= max_rows) g_ed.row = max_rows - 1;
+  if (g_ed.row < 0) g_ed.row = 0;
+
+  // Tab 3: Backups & Tools
+  if (g_ed.tab == 2) {
+    if (pressed & XINPUT_GAMEPAD_A) {
+      if (g_ed.row < g_ed.backup_count) {
+        EditorRevertSlot(g_ed.backup_slot[g_ed.row]);
+        return true;
+      }
+      if (EditorLocked()) {
+        EditorSetStatus("Figure is protected! Unlock first.", true);
+        return true;
+      }
+      if (g_ed.row == g_ed.backup_count) {
+        skyed::FixAllCrcs(g_ed.dec);
+        g_ed.dirty = true;
+        EditorSetStatus("Recalculated all CRCs (T0, T1, T2, T3, T6). Press X to Save.", false);
+        return true;
+      }
+      if (g_ed.row == g_ed.backup_count + 1) {
+        skyed::ResetFigure(g_ed.dec);
+        g_ed.dirty = true;
+        EditorSetStatus("Figure save areas wiped (Identity kept). Press X to Save.", false);
+        return true;
+      }
+    }
+    return changed;
+  }
+
+  // Value edits on Tab 0 & Tab 1 require unlocked figure
+  const bool left = (dirs & XINPUT_GAMEPAD_DPAD_LEFT) != 0;
+  const bool right = (dirs & XINPUT_GAMEPAD_DPAD_RIGHT) != 0;
+  const bool act_a = (pressed & XINPUT_GAMEPAD_A) != 0;
+  if (!left && !right && !act_a && !lt_pressed && !rt_pressed) return changed;
+
+  if (EditorLocked()) {
+    if (act_a || left || right) {
+      EditorSetStatus("Figure is protected! Switch to Backups tab or press START.", true);
+      return true;
+    }
+    return changed;
+  }
+
+  skyed::Stats st;
+  skyed::ReadStats(g_ed.dec, &st);
+  bool edited = false;
+
+  if (g_ed.tab == 0) {
+    switch (g_ed.row) {
+      case 0:  // Auto-Max Path A
+        if (act_a) {
+          skyed::AutoMax(g_ed.dec, false, g_ed.safe_mode, g_ed.info);
+          g_ed.dirty = true;
+          EditorSetStatus("Auto-Maxed (Path A)! Press X to Save to Xbox.", false);
+          return true;
+        }
+        break;
+      case 1:  // Auto-Max Path B
+        if (act_a) {
+          skyed::AutoMax(g_ed.dec, true, g_ed.safe_mode, g_ed.info);
+          g_ed.dirty = true;
+          EditorSetStatus("Auto-Maxed (Path B)! Press X to Save to Xbox.", false);
+          return true;
+        }
+        break;
+      case 2: {  // Gold
+        int g = (int)st.gold;
+        if (act_a) g = 65000;
+        else if (left) g -= 500;
+        else if (right) g += 500;
+        else if (lt_pressed) g -= 5000;
+        else if (rt_pressed) g += 5000;
+        if (g < 0) g = 0;
+        if (g > 65535) g = 65535;
+        if (g != (int)st.gold) { st.gold = (skyed::u16)g; edited = true; }
+        break;
+      }
+      case 3: {  // Level / XP presets (1, 5, 10, 15, 20)
+        static const int kPresets[5] = {1, 5, 10, 15, 20};
+        int cur_lv = st.level;
+        int next_lv = cur_lv;
+        if (act_a) next_lv = g_ed.safe_mode ? 10 : 20;
+        else if (right) {
+          next_lv = 20;
+          for (int k = 0; k < 5; ++k) if (kPresets[k] > cur_lv) { next_lv = kPresets[k]; break; }
+        } else if (left) {
+          next_lv = 1;
+          for (int k = 4; k >= 0; --k) if (kPresets[k] < cur_lv) { next_lv = kPresets[k]; break; }
+        }
+        if (g_ed.safe_mode && next_lv > 10) next_lv = 10;
+        if (next_lv != cur_lv || act_a) {
+          skyed::u32 tot = skyed::LevelToXp(next_lv);
+          st.xp_ssa = tot > 33000u ? 33000u : tot;
+          skyed::u32 rem = tot - st.xp_ssa;
+          st.xp_giants = rem > 63500u ? 63500u : rem;
+          st.xp_swap = rem - st.xp_giants;
+          edited = true;
+        }
+        break;
+      }
+      case 4:  // SSA / Cemu Safe Mode
+        if (act_a || left || right) {
+          g_ed.safe_mode = !g_ed.safe_mode;
+          edited = true;
+        }
+        break;
+      case 5: {  // Hero Points
+        int hp = (int)st.hero_points;
+        if (act_a) hp = 100;
+        else if (left) hp -= 5;
+        else if (right) hp += 5;
+        if (hp < 0) hp = 0;
+        if (hp > 100) hp = 100;
+        if (hp != (int)st.hero_points) { st.hero_points = (skyed::u16)hp; edited = true; }
+        break;
+      }
+      case 6: {  // Equipped Hat
+        const int cnt = skyed::HatPresetCount();
+        int idx = skyed::FindHatPresetIndex(st.hat_id);
+        if (act_a) idx = 0;
+        else if (right) idx = (idx + 1) % cnt;
+        else if (left) idx = (idx + cnt - 1) % cnt;
+        const skyed::u16 nid = skyed::HatPresetId(idx);
+        if (nid != st.hat_id || act_a) { st.hat_id = nid; edited = true; }
+        break;
+      }
+      case 7: {  // Playtime hours
+        int hrs = (int)(st.playtime / 3600u);
+        if (left) hrs -= 1;
+        else if (right) hrs += 1;
+        else if (lt_pressed) hrs -= 10;
+        else if (rt_pressed) hrs += 10;
+        if (hrs < 0) hrs = 0;
+        if (hrs > 999) hrs = 999;
+        st.playtime = (skyed::u32)hrs * 3600u;
+        edited = true;
+        break;
+      }
+      case 8:  // In-game UTF-16LE Nickname -> launch Kaos-Byte's on-screen keyboard!
+        if (act_a) {
+          memset(&g_kb, 0, sizeof(g_kb));
+          g_kb.open = true;
+          g_kb.for_editor = true;
+          g_kb.id = g_ed.id;
+          strncpy_s(g_kb.text, sizeof(g_kb.text), st.nick, skyed::kNickMax);
+          g_kb.caps = g_kb.caps_once = !g_kb.text[0];
+          return true;
+        }
+        break;
+    }
+  } else if (g_ed.tab == 1) {
+    const bool sw = g_ed.info.is_swap_top || g_ed.info.is_swap_bottom;
+    if (g_ed.row == 0 && (act_a || left || right)) {
+      int p = !(st.upgrades & 1) ? 0 : ((st.upgrades & 2) ? 2 : 1);
+      p = left ? (p + 2) % 3 : (p + 1) % 3;
+      st.upgrades = (skyed::u16)((st.upgrades & ~3u) | (p == 1 ? 1u : (p == 2 ? 3u : 0u)));
+      edited = true;
+    } else if (act_a) {
+      switch (g_ed.row) {
+        case 1: st.upgrades ^= 0x0004u; edited = true; break;
+        case 2: st.upgrades ^= 0x0008u; edited = true; break;
+        case 3: st.upgrades ^= 0x0010u; edited = true; break;
+        case 4: if (!sw) { st.upgrades ^= 0x0020u; edited = true; } break;
+        case 5: st.upgrades ^= (sw ? 0x0020u : 0x0040u); edited = true; break;
+        case 6: st.upgrades ^= (sw ? 0x0040u : 0x0080u); edited = true; break;
+        case 7: if (!sw) { st.upgrades ^= 0x0100u; edited = true; } break;
+        case 8: st.upgrades ^= (sw ? 0x0080u : 0x0200u); edited = true; break;
+        case 9: if (!sw && !g_ed.safe_mode) { st.extra_upgrades ^= 0x01u; edited = true; } break;
+        case 10:
+          if (!sw && !g_ed.safe_mode) {
+            st.extra_upgrades = (skyed::u8)((st.extra_upgrades & 0x0Eu) == 0x0Eu ? (st.extra_upgrades & ~0x0Eu) : (st.extra_upgrades | 0x0Eu));
+            edited = true;
+          }
+          break;
+        case 11:
+          st.heroics = (st.heroics == 0xFFFFFFFFu) ? 0u : 0xFFFFFFFFu;
+          edited = true;
+          break;
+        case 12:
+          if (!g_ed.safe_mode) {
+            st.giants_heroics = ((st.giants_heroics & 0x03FFFFu) == 0x03FFFFu) ? 0u : 0x03FFFFu;
+            edited = true;
+          }
+          break;
+        case 13:
+          st.upgrades = sw ? 0x00FDu : 0x03FDu;
+          if (!sw && !g_ed.safe_mode) st.extra_upgrades = 0x0Fu;
+          edited = true;
+          break;
+        case 14:
+          st.upgrades = 0;
+          st.extra_upgrades = 0;
+          edited = true;
+          break;
+      }
+    }
+  }
+
+  if (edited) {
+    skyed::ApplyStats(g_ed.dec, st, g_ed.safe_mode);
+    g_ed.dirty = true;
+    EditorSetStatus("", false);
+    return true;
+  }
+  return changed;
+}
+
 
 bool PadIdle(const XINPUT_GAMEPAD& g) {
   return g.wButtons == 0 && g.bLeftTrigger < 0x30 && g.bRightTrigger < 0x30;
@@ -1114,6 +1625,15 @@ void PollDrawn(DWORD now) {
     if (KeyboardHandle((WORD)(pressed & ~g_set.modifier), buttons, now)) DrawnRefresh();
     return;
   }
+  if (g_ed.open) {  // the on-TV Save Editor has the controller
+    if (mod_pressed) {
+      g_ed.open = false;
+      DrawnClose();
+      return;
+    }
+    if (EditorHandle(pressed, buttons, lt_pressed, rt_pressed, now)) DrawnRefresh();
+    return;
+  }
   if (mod_pressed || ((pressed & XINPUT_GAMEPAD_BACK) && !(g_set.modifier & XINPUT_GAMEPAD_BACK))) {
     DrawnClose();
     return;
@@ -1138,6 +1658,10 @@ void PollDrawn(DWORD now) {
   if (menu_pressed & XINPUT_GAMEPAD_X) { menu::Do(menu::kClear, false); changed = true; }
   if ((menu_pressed & XINPUT_GAMEPAD_START) && SelectedId() >= 0) {  // a nickname for this figure
     KeyboardOpen();
+    changed = true;
+  }
+  if ((menu_pressed & XINPUT_GAMEPAD_LEFT_THUMB) && SelectedId() >= 0) {  // L3: Save Editor
+    EditorOpen();
     changed = true;
   }
   if (menu_pressed & XINPUT_GAMEPAD_RIGHT_THUMB) {  // R3: the next list
@@ -1906,7 +2430,117 @@ int RemoteLists(const char* query, char* out, int cap) {
   return RemoteAnswer(out, cap, false, "Unknown action", -1, NULL);
 }
 
-int RemoteApi(const char* path, const char* query, char* out, int cap) {
+// GET /api/dump?i=<id>  -> raw 1024-byte encrypted dump (application/octet-stream)
+// POST /api/dump?i=<id> -> saves 1024-byte dump to HDD (with backup) & reloads if on the rift.
+int RemoteDump(const char* query, const char* body, int body_len, char* out, int cap,
+               const char** content_type) {
+  const int id = rh::QueryInt(query, "i", -1);
+  if (body_len < 0) {
+    if (!KnownFigure(id) || cap < sp::kFigureSize) return -1;
+    FlushWrites();
+    if (!g_library.Load(id, reinterpret_cast<sp::u8*>(out))) return -1;
+    *content_type = "application/octet-stream";
+    return sp::kFigureSize;
+  }
+  if (!KnownFigure(id)) return RemoteAnswer(out, cap, false, "That figure isn't in the list any more", -1, NULL);
+  if (!body || body_len != sp::kFigureSize) {
+    return RemoteAnswer(out, cap, false, "Expected a 1,024-byte dump", -1, NULL);
+  }
+  const int slot = g_portal.FindTag(id);
+  const bool was_on = slot >= 0;
+  if (was_on) g_portal.Remove(slot);
+  FlushWrites();  // flush any older game write before overwriting with the edited dump
+  g_library.BackupBeforeEdit(id);
+  if (!g_library.Save(id, reinterpret_cast<const sp::u8*>(body))) {
+    if (was_on) PlaceFigure(id, false);
+    return RemoteAnswer(out, cap, false, "Couldn't write the figure file on HDD", -1, NULL);
+  }
+  char msg[160];
+  if (was_on) {
+    CancelSwap();
+    g_swap.id = id;
+    g_swap.removed = true;
+    g_swap.removal_seen = false;
+    g_swap.toast = false;
+    sprintf_s(msg, sizeof(msg), "Saved %s to Xbox and reloading on the rift", g_library.Name(id));
+  } else {
+    sprintf_s(msg, sizeof(msg), "Saved %s to Xbox", g_library.Name(id));
+  }
+  util::Log("Phone remote: saved edited dump for %s", g_library.Rel(id));
+  MenuChanged();
+  return RemoteAnswer(out, cap, true, msg, -1, NULL);
+}
+
+
+// GET /api/backups?i=<id> -> {"ok":true,"slots":[[0,"ORIGINAL (First) · Lv 1 · 0 Gold"],...]}
+int RemoteBackups(const char* query, char* out, int cap) {
+  const int id = rh::QueryInt(query, "i", -1);
+  if (!KnownFigure(id)) return RemoteAnswer(out, cap, false, "Figure not found", -1, NULL);
+  rh::Json j(out, cap);
+  j.Raw("{\"ok\":true,\"slots\":[");
+  bool first = true;
+  static skyed::u8 b_raw[skyed::kDumpSize], b_dec[skyed::kDumpSize];
+  for (int slot = 0; slot <= 5; ++slot) {
+    if (!g_library.HasEditorBackup(id, slot)) continue;
+    if (!first) j.Char(',');
+    first = false;
+    char lbl[80];
+    if (g_library.LoadEditorBackup(id, slot, b_raw)) {
+      bool we = false, wf = false;
+      skyed::DetectAndDecrypt(b_raw, b_dec, &we, &wf);
+      skyed::Stats st;
+      skyed::ReadStats(b_dec, &st);
+      if (slot == 0) {
+        if (wf) strcpy(lbl, "Original (Virgin) · 0 Gold");
+        else sprintf_s(lbl, sizeof(lbl), "Original (First) · Lv %d · %u Gold", st.level, (unsigned)st.gold);
+      } else {
+        sprintf_s(lbl, sizeof(lbl), "Backup #%d%s · Lv %d · %u Gold", slot,
+                  slot == 1 ? " (Latest)" : "", st.level, (unsigned)st.gold);
+      }
+    } else {
+      sprintf_s(lbl, sizeof(lbl), slot == 0 ? "Original (First)" : "Backup #%d", slot);
+    }
+    j.Char('[');
+    j.Int(slot);
+    j.Char(',');
+    j.Str(lbl);
+    j.Char(']');
+  }
+  j.Raw("]}");
+  return j.Overflow() ? -1 : j.Len();
+}
+
+// POST /api/revert?i=<id>&s=<slot> -> restores backup slot and reloads portal if on rift
+int RemoteRevert(const char* query, char* out, int cap) {
+  const int id = rh::QueryInt(query, "i", -1);
+  const int slot = rh::QueryInt(query, "s", -1);
+  if (!KnownFigure(id)) return RemoteAnswer(out, cap, false, "Figure not found", -1, NULL);
+  if (slot < 0 || slot > 5) return RemoteAnswer(out, cap, false, "Invalid backup slot", -1, NULL);
+  const int pslot = g_portal.FindTag(id);
+  const bool was_on = pslot >= 0;
+  if (was_on) g_portal.Remove(pslot);
+  FlushWrites();
+  if (!g_library.RestoreEditorBackup(id, slot)) {
+    if (was_on) PlaceFigure(id, false);
+    return RemoteAnswer(out, cap, false, "Backup not found or unreadable", -1, NULL);
+  }
+  if (was_on) {
+    CancelSwap();
+    g_swap.id = id;
+    g_swap.removed = true;
+    g_swap.removal_seen = false;
+    g_swap.toast = false;
+  }
+  char msg[160];
+  if (slot == 0) sprintf_s(msg, sizeof(msg), "Reverted %s to Original backup", g_library.Name(id));
+  else sprintf_s(msg, sizeof(msg), "Reverted %s to Backup #%d", g_library.Name(id), slot);
+  util::Log("Phone remote: %s", msg);
+  MenuChanged();
+  return RemoteAnswer(out, cap, true, msg, -1, NULL);
+}
+
+int RemoteApi(const char* path, const char* query, const char* body, int body_len, char* out,
+              int cap, const char** content_type) {
   if (!strcmp(path, "/api/state")) return RemoteState(out, cap);
   if (!strcmp(path, "/api/meta")) return RemoteMeta(out, cap);
   if (!strcmp(path, "/api/nick")) return RemoteNick(query, out, cap);
@@ -1915,6 +2549,9 @@ int RemoteApi(const char* path, const char* query, char* out, int cap) {
     return RemoteListPage(rh::QueryInt(query, "v", 0), rh::QueryInt(query, "from", 0), out, cap);
   }
   if (!strcmp(path, "/api/do")) return RemoteDo(query, out, cap);
+  if (!strcmp(path, "/api/dump")) return RemoteDump(query, body, body_len, out, cap, content_type);
+  if (!strcmp(path, "/api/backups")) return RemoteBackups(query, out, cap);
+  if (!strcmp(path, "/api/revert")) return RemoteRevert(query, out, cap);
   return -1;
 }
 

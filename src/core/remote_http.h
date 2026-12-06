@@ -29,6 +29,8 @@ bool SafeFilePath(const char* url_path, char* out, int cap);
 int HeadersEnd(const char* buf, int len);
 // True when the request (its headers, `len` bytes) asks for "Connection: close".
 bool WantsClose(const char* request, int len);
+// Parsed Content-Length header value (0 if absent, -1 if malformed/overflow).
+int ContentLength(const char* request, int len);
 
 // Content type for a file name, by extension.
 const char* ContentType(const char* path);

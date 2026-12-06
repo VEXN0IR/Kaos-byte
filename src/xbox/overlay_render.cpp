@@ -508,6 +508,256 @@ void KeyboardPanel(const menu::View& v, const OverlayFont& large, const OverlayF
   ButtonHint(small, &hx, hy, "BACK", 0, "CANCEL");
 }
 
+void CopyStr(char* out, int cap, const char* in) {
+  int i = 0;
+  for (; in && in[i] && i < cap - 1; ++i) out[i] = in[i];
+  out[i] = 0;
+}
+// ---- On-TV Skylanders Save Editor panel (L3 on a figure) ----
+void CrcBadge(const OverlayFont& f, int* x, int y, const char* label, int state) {
+  const u32 bg = state > 0 ? 0x164224 : (state < 0 ? 0x521B22 : 0x182748);
+  const u32 fg = state > 0 ? kOnPortal : (state < 0 ? 0xFF9B9B : kDim);
+  const char* st = state > 0 ? " OK" : (state < 0 ? " FAIL" : " --");
+  char txt[24];
+  strcpy(txt, label);
+  strcat(txt, st);
+  const int tw = TextWidth(f, txt, 0) + Sc(14);
+  const int bh = Sc(24);
+  FillRoundRect(*x, y, tw, bh, Sc(6), bg, 255);
+  StrokeRoundRect(*x, y, tw, bh, Sc(6), 1, fg, 140);
+  Text(f, *x + Sc(7), y + (bh - f.line_height) / 2 + Sc(1), txt, fg, 0, 255);
+  *x += tw + Sc(6);
+}
+
+void EditorRow(const OverlayFont& f, int x, int y, int w, int h, bool sel, bool locked,
+               const char* label, const char* value, u32 val_color) {
+  const u32 bg = sel ? kKeyPicked : 0x112046;
+  FillRoundRect(x, y, w, h, Sc(10), bg, sel ? 255 : 220);
+  if (sel) StrokeRoundRect(x, y, w, h, Sc(10), Sc(2) > 0 ? Sc(2) : 1, kWhite, 230);
+  const u32 lc = sel ? kWhite : (locked ? 0x7688AD : kDim);
+  const u32 vc = sel ? kWhite : (locked ? 0x7688AD : val_color);
+  const int ty = y + (h - f.line_height) / 2 + Sc(1);
+  Text(f, x + Sc(16), ty, label, lc, 0, 255);
+  if (value && value[0]) {
+    char vbuf[64];
+    CopyStr(vbuf, (int)sizeof(vbuf), value);
+    Fit(f, vbuf, w / 2 + Sc(40), 0);
+    const int vw = TextWidth(f, vbuf, 0);
+    ShadowText(f, x + w - Sc(16) - vw, ty, vbuf, vc, 0);
+  }
+}
+
+void EditorPanel(const menu::View& v, const OverlayFont& large, const OverlayFont& medium,
+                 const OverlayFont& small) {
+  const menu::View::EditorView& ed = v.ed;
+  const int W = F->w, H = F->h, cx = W / 2;
+  Dim(178);
+
+  const int pw = Sc(1040), ph = Sc(624);
+  const int px = cx - pw / 2, py = (H - ph) / 2;
+  const u32 ec = elements::Color((elements::Element)v.element);
+
+  FillRoundRect(px, py, pw, ph, Sc(22), 0x0B1838, 248);
+  StrokeRoundRect(px, py, pw, ph, Sc(22), Sc(2) > 0 ? Sc(2) : 1, Mix(ec, kCardEdge, 140), 170);
+
+  // Header bar: Title + Dirty badge + CRC strip
+  char title[96];
+  Upper(title, sizeof(title), v.name ? v.name : "SKYLANDER");
+  Fit(medium, title, Sc(440), 0);
+  ShadowText(medium, px + Sc(26), py + Sc(18), title, kWhite, 0);
+  if (ed.dirty) {
+    const int dx = px + Sc(26) + TextWidth(medium, title, 0) + Sc(12);
+    FillRoundRect(dx, py + Sc(21), Sc(84), Sc(24), Sc(6), 0x5A3D08, 255);
+    Text(small, dx + Sc(8), py + Sc(22), "UNSAVED", kNick, 0, 255);
+  }
+
+  // Right side of header: live CRC pills
+  int bx = px + pw - Sc(26) - Sc(360);
+  CrcBadge(small, &bx, py + Sc(20), "T0", ed.crc_t0);
+  CrcBadge(small, &bx, py + Sc(20), "A0", ed.crc_a0);
+  CrcBadge(small, &bx, py + Sc(20), "A1", ed.crc_a1);
+  CrcBadge(small, &bx, py + Sc(20), "A2/3", (ed.crc_a2 > 0 || ed.crc_a3 > 0) ? 1 : ((ed.crc_a2 < 0 || ed.crc_a3 < 0) ? -1 : 0));
+
+  // Sub-line: ID, Variant, Level, Gold, Backup count
+  char sub[128], n1[16], n2[16], n3[16];
+  strcpy(sub, "ID ");
+  Number(n1, ed.char_id); strcat(sub, n1);
+  strcat(sub, "  |  LV ");
+  Number(n2, ed.level); strcat(sub, n2);
+  strcat(sub, "  |  ");
+  Number(n3, ed.gold); strcat(sub, n3);
+  strcat(sub, " GOLD  |  BACKUPS: ");
+  Number(n1, ed.backup_count); strcat(sub, n1);
+  if (ed.safe_mode) strcat(sub, "  |  SSA SAFE");
+  Text(small, px + Sc(26), py + Sc(50), sub, kDim, 0, 255);
+
+  // 3 Tab pills (LB / RB to switch)
+  const char* tab_names[3] = {"1. STATS & MAX", "2. UPGRADES & HEROICS", "3. BACKUPS & TOOLS"};
+  const int ty = py + Sc(80), th = Sc(34), tgap = Sc(10);
+  const int tw = (pw - Sc(52) - 2 * tgap) / 3;
+  for (int t = 0; t < 3; ++t) {
+    const int tx = px + Sc(26) + t * (tw + tgap);
+    const bool act = (ed.tab == t);
+    FillRoundRect(tx, ty, tw, th, Sc(10), act ? kKeyPicked : 0x132248, 255);
+    if (act) StrokeRoundRect(tx, ty, tw, th, Sc(10), 1, kWhite, 200);
+    Text(small, tx + (tw - TextWidth(small, tab_names[t], Sc(1))) / 2,
+         ty + (th - small.line_height) / 2 + Sc(1), tab_names[t], act ? kWhite : kDim, Sc(1), 255);
+  }
+
+  int cy = ty + th + Sc(10);
+  const int rx = px + Sc(26), rw = pw - Sc(52);
+  const bool locked = (ed.protection == 3) || (ed.protection == 2 && !ed.unlocked);
+
+  // Protection or Status Banner (always reserve 34px band when active)
+  if (ed.status_msg[0]) {
+    const u32 sbg = ed.status_bad ? 0x521B22 : 0x164224;
+    const u32 sfg = ed.status_bad ? 0xFFB3B3 : kOnPortal;
+    FillRoundRect(rx, cy, rw, Sc(32), Sc(8), sbg, 255);
+    StrokeRoundRect(rx, cy, rw, Sc(32), Sc(8), 1, sfg, 140);
+    char sm[96];
+    CopyStr(sm, (int)sizeof(sm), ed.status_msg);
+    Fit(small, sm, rw - Sc(24), 0);
+    Text(small, rx + Sc(12), cy + (Sc(32) - small.line_height) / 2 + Sc(1), sm, sfg, 0, 255);
+    cy += Sc(38);
+  } else if (ed.protection != 0 && ed.prot_reason[0]) {
+    const u32 pbg = ed.protection == 3 ? 0x521B22 : (ed.protection == 2 ? 0x4A3108 : 0x142A58);
+    const u32 pfg = ed.protection == 3 ? 0xFFB3B3 : (ed.protection == 2 ? kNick : kHeader);
+    FillRoundRect(rx, cy, rw, Sc(32), Sc(8), pbg, 255);
+    StrokeRoundRect(rx, cy, rw, Sc(32), Sc(8), 1, pfg, 160);
+    char pm[96];
+    if (ed.protection == 2 && ed.unlocked) strcpy(pm, "OVERRIDE UNLOCKED (Press START to re-lock)");
+    else { CopyStr(pm, (int)sizeof(pm), ed.prot_reason); }
+    Fit(small, pm, rw - Sc(24), 0);
+    Text(small, rx + Sc(12), cy + (Sc(32) - small.line_height) / 2 + Sc(1), pm, pfg, 0, 255);
+    cy += Sc(38);
+  }
+
+  const int row_h = Sc(38), row_g = Sc(6);
+  char val[64];
+
+  if (ed.tab == 0) {
+    // TAB 1: STATS & AUTO-MAX (9 rows)
+    EditorRow(small, rx, cy + 0 * (row_h + row_g), rw, row_h, ed.row == 0, locked,
+              "AUTO-MAX SKYLANDER (PATH A)", "Press A: Lv 20, 65K Gold, All Upgrades & Heroics", kOnPortal);
+    EditorRow(small, rx, cy + 1 * (row_h + row_g), rw, row_h, ed.row == 1, locked,
+              "AUTO-MAX SKYLANDER (PATH B)", "Press A: Lv 20, 65K Gold, All Upgrades & Heroics", kHeader);
+
+    Number(val, ed.gold); strcat(val, " / 65535  (< > +-500, A = Max)");
+    EditorRow(small, rx, cy + 2 * (row_h + row_g), rw, row_h, ed.row == 2, locked, "GOLD", val, kNick);
+
+    strcpy(val, "Lv "); Number(n1, ed.level); strcat(val, n1);
+    strcat(val, " ("); Number(n2, ed.total_xp); strcat(val, n2); strcat(val, " XP)  < > Preset");
+    EditorRow(small, rx, cy + 3 * (row_h + row_g), rw, row_h, ed.row == 3, locked, "LEVEL / XP", val, kWhite);
+
+    EditorRow(small, rx, cy + 4 * (row_h + row_g), rw, row_h, ed.row == 4, locked,
+              "SSA / CEMU SAFE MODE", ed.safe_mode ? "ON (Cap Lv 10 / 33K XP, skip Area 2/3)" : "OFF (Full Lv 20 / Swap Force+)",
+              ed.safe_mode ? kNick : kDim);
+
+    Number(val, ed.hero_points); strcat(val, " / 100  (< > +-5, A = 100)");
+    EditorRow(small, rx, cy + 5 * (row_h + row_g), rw, row_h, ed.row == 5, locked, "HERO POINTS", val, kWhite);
+
+    strcpy(val, "< "); strncat(val, ed.hat_name, 28); strcat(val, " >  (A = None)");
+    EditorRow(small, rx, cy + 6 * (row_h + row_g), rw, row_h, ed.row == 6, locked, "EQUIPPED HAT", val,
+              ed.hat_id ? kNick : kDim);
+
+    Number(val, ed.playtime_hrs); strcat(val, " hrs  (< > +-1h, LT/RT +-10h)");
+    EditorRow(small, rx, cy + 7 * (row_h + row_g), rw, row_h, ed.row == 7, locked, "PLAYTIME", val, kWhite);
+
+    if (ed.in_game_nick[0]) { strcpy(val, "\""); strcat(val, ed.in_game_nick); strcat(val, "\"  (A = Edit)"); }
+    else strcpy(val, "(None)  Press A to type UTF-16LE nickname");
+    EditorRow(small, rx, cy + 8 * (row_h + row_g), rw, row_h, ed.row == 8, locked, "IN-GAME NICKNAME", val, kNick);
+  } else if (ed.tab == 1) {
+    // TAB 2: UPGRADES & HEROICS (2-column compact grid for checkboxes + full-width path/heroics rows)
+    const char* pstr = ed.path == 1 ? "< PATH A / LEFT >" : (ed.path == 2 ? "< PATH B / RIGHT >" : "< NO PATH CHOSEN >");
+    EditorRow(small, rx, cy + 0 * (row_h + row_g), rw, row_h, ed.row == 0, locked, "UPGRADE PATH", pstr, kHeader);
+
+    // 2-column grid for upgrades (rows 1..6 = 12 slots max, or compact pairs)
+    const int cw = (rw - Sc(10)) / 2;
+    const int lx = rx, r2x = rx + cw + Sc(10);
+    const unsigned short u = ed.upgrades;
+    const unsigned char ex = ed.extra_upgrades;
+    const bool sw = ed.is_swapper;
+
+    // Row 1: Base 1 | Base 2
+    EditorRow(small, lx,  cy + 1 * (row_h + row_g), cw, row_h, ed.row == 1, locked, "BASE UPGRADE 1", (u & 0x0004) ? "[ON]" : "[OFF]", (u & 0x0004) ? kOnPortal : kDim);
+    EditorRow(small, r2x, cy + 1 * (row_h + row_g), cw, row_h, ed.row == 2, locked, "BASE UPGRADE 2", (u & 0x0008) ? "[ON]" : "[OFF]", (u & 0x0008) ? kOnPortal : kDim);
+    // Row 2: Base 3 | Base 4 (or Path 1 on Swapper)
+    EditorRow(small, lx,  cy + 2 * (row_h + row_g), cw, row_h, ed.row == 3, locked, "BASE UPGRADE 3", (u & 0x0010) ? "[ON]" : "[OFF]", (u & 0x0010) ? kOnPortal : kDim);
+    if (!sw) {
+      EditorRow(small, r2x, cy + 2 * (row_h + row_g), cw, row_h, ed.row == 4, locked, "BASE UPGRADE 4", (u & 0x0020) ? "[ON]" : "[OFF]", (u & 0x0020) ? kOnPortal : kDim);
+    } else {
+      EditorRow(small, r2x, cy + 2 * (row_h + row_g), cw, row_h, ed.row == 4, true, "SWAPPER HALF (3 BASE)", "N/A", kDim);
+    }
+    // Row 3: Path 1 | Path 2
+    const unsigned short p1b = sw ? 0x0020 : 0x0040;
+    const unsigned short p2b = sw ? 0x0040 : 0x0080;
+    EditorRow(small, lx,  cy + 3 * (row_h + row_g), cw, row_h, ed.row == 5, locked, "PATH UPGRADE 1", (u & p1b) ? "[ON]" : "[OFF]", (u & p1b) ? kOnPortal : kDim);
+    EditorRow(small, r2x, cy + 3 * (row_h + row_g), cw, row_h, ed.row == 6, locked, "PATH UPGRADE 2", (u & p2b) ? "[ON]" : "[OFF]", (u & p2b) ? kOnPortal : kDim);
+    // Row 4: Path 3 | Soul Gem
+    const unsigned short sgb = sw ? 0x0080 : 0x0200;
+    if (!sw) {
+      EditorRow(small, lx, cy + 4 * (row_h + row_g), cw, row_h, ed.row == 7, locked, "PATH UPGRADE 3", (u & 0x0100) ? "[ON]" : "[OFF]", (u & 0x0100) ? kOnPortal : kDim);
+    } else {
+      EditorRow(small, lx, cy + 4 * (row_h + row_g), cw, row_h, ed.row == 7, true, "SWAPPER HALF (2 PATH)", "N/A", kDim);
+    }
+    EditorRow(small, r2x, cy + 4 * (row_h + row_g), cw, row_h, ed.row == 8, locked, "SOUL GEM", (u & sgb) ? "[ON]" : "[OFF]", (u & sgb) ? kOnPortal : kDim);
+
+    // Row 5: Wow Pow / Sky-Chi (+0x06 b0) | Alt Path 1-3 (+0x06 b1-3)
+    const bool ex_lock = locked || ed.safe_mode || sw;
+    EditorRow(small, lx,  cy + 5 * (row_h + row_g), cw, row_h, ed.row == 9, ex_lock, "WOW POW / SKY-CHI", (ex & 0x01) ? "[ON]" : "[OFF]", (ex & 0x01) ? kNick : kDim);
+    const bool alt_all = (ex & 0x0E) == 0x0E;
+    EditorRow(small, r2x, cy + 5 * (row_h + row_g), cw, row_h, ed.row == 10, ex_lock, "ALT PATH 1-3 (+0x06)", alt_all ? "[ALL 3 ON]" : ((ex & 0x0E) ? "[PARTIAL]" : "[OFF]"), alt_all ? kNick : kDim);
+
+    // Row 6: 32 SSA Heroics | 18 Giants Heroics
+    Number(val, ed.ssa_heroics_count); strcat(val, " / 32  (A = Toggle All)");
+    EditorRow(small, lx,  cy + 6 * (row_h + row_g), cw, row_h, ed.row == 11, locked, "32 SSA HEROICS", val, ed.ssa_heroics_count == 32 ? kOnPortal : kWhite);
+    EditorRow(small, r2x, cy + 6 * (row_h + row_g), cw, row_h, ed.row == 12, locked || ed.safe_mode, "18 GIANTS HEROICS",
+              ed.giants_heroics_all ? "[18/18 ON]" : "[OFF]", ed.giants_heroics_all ? kOnPortal : kDim);
+
+    // Row 7: Quick Max All Upgrades (Path A / Path B)
+    EditorRow(small, lx,  cy + 7 * (row_h + row_g), cw, row_h, ed.row == 13, locked, "MAX ALL UPGRADES (A)", "Press A", kOnPortal);
+    EditorRow(small, r2x, cy + 7 * (row_h + row_g), cw, row_h, ed.row == 14, locked, "CLEAR ALL UPGRADES", "Press A", 0xFF9B9B);
+  } else {
+    // TAB 3: BACKUPS & TOOLS (Revert backups + Recalculate CRCs + Clean Reset)
+    Text(small, rx + Sc(4), cy, "PRE-EDIT BACKUPS (Hdd1:\\The Static Rift\\EditorBackups\\)  -  PRESS A TO REVERT", kDim, 0, 255);
+    cy += Sc(24);
+    if (ed.backup_count == 0) {
+      FillRoundRect(rx, cy, rw, row_h, Sc(10), 0x0E1A38, 220);
+      Text(small, rx + Sc(16), cy + (row_h - small.line_height) / 2 + Sc(1),
+           "No backups yet. A backup is saved automatically before every edit.", kDim, 0, 255);
+      cy += row_h + row_g;
+    } else {
+      for (int bi = 0; bi < ed.backup_count && bi < 6; ++bi) {
+        EditorRow(small, rx, cy, rw, row_h, ed.row == bi, false, ed.backup_label[bi], "Press A to Revert", kOnPortal);
+        cy += row_h + row_g;
+      }
+    }
+    cy += Sc(6);
+    const int tool_base = ed.backup_count;
+    EditorRow(small, rx, cy, rw, row_h, ed.row == tool_base, locked,
+              "RECALCULATE & FIX ALL CRCs", "Types 0, 1, 2, 3, 6 (Press A)", kHeader);
+    cy += row_h + row_g;
+    EditorRow(small, rx, cy, rw, row_h, ed.row == tool_base + 1, locked,
+              "CLEAN FIGURE RESET (WIPE SAVE AREAS)", "Preserves Sector 0 UID & Identity (Press A)", 0xFF9B9B);
+  }
+
+  // Footer button hints
+  const int hy = py + ph - Sc(42);
+  int hw = HintWidth(small, "LB/RB", false, "TABS") +
+           HintWidth(small, "A", true, "EDIT") +
+           HintWidth(small, "X", true, "SAVE") +
+           HintWidth(small, "Y", true, "AUTO-MAX") +
+           HintWidth(small, "B", true, "CLOSE") - Sc(24);
+  if (ed.protection == 2) hw += HintWidth(small, "START", false, ed.unlocked ? "LOCK" : "UNLOCK");
+  int hx = cx - hw / 2;
+  ButtonHint(small, &hx, hy, "LB/RB", 0, "TABS");
+  ButtonHint(small, &hx, hy, "A", kBtnA, "EDIT");
+  ButtonHint(small, &hx, hy, "X", kBtnX, "SAVE");
+  ButtonHint(small, &hx, hy, "Y", kBtnY, "AUTO-MAX");
+  if (ed.protection == 2) ButtonHint(small, &hx, hy, "START", 0, ed.unlocked ? "LOCK" : "UNLOCK");
+  ButtonHint(small, &hx, hy, "B", kBtnB, "CLOSE");
+}
+
 }  // namespace
 
 void RenderStrip(const Scene& s, Strip* strip) {
@@ -690,9 +940,10 @@ void RenderStrip(const Scene& s, Strip* strip) {
                    HintWidth(small, "LB+RB", false, "CLOSE") - Sc(24);
   const int dpad_w = HintWidth(small, "D-PAD", false, "BROWSE");
   const int start_w = v.start_hint ? HintWidth(small, "START", false, "NICKNAME") : 0;
+  const int edit_w = v.edit_hint ? HintWidth(small, "L3", false, "EDIT") : 0;
   const int r3_w = r3[0] ? HintWidth(small, "R3", false, r3) : 0;
-  bool show_dpad = true, show_start = v.start_hint, show_r3 = r3[0] != 0;
-  int need = base + dpad_w + start_w + r3_w;
+  bool show_dpad = true, show_start = v.start_hint, show_edit = v.edit_hint, show_r3 = r3[0] != 0;
+  int need = base + dpad_w + start_w + edit_w + r3_w;
   if (need > room) {  // D-PAD makes way first, then START, then R3
     show_dpad = false;
     need -= dpad_w;
@@ -706,7 +957,8 @@ void RenderStrip(const Scene& s, Strip* strip) {
     need -= r3_w;
   }
   if (!show_dpad && need + dpad_w <= room) show_dpad = true;
-  const int hw = base + (show_dpad ? dpad_w : 0) + (show_start ? start_w : 0) + (show_r3 ? r3_w : 0);
+  if (need > room && show_edit) { show_edit = false; need -= edit_w; }
+  const int hw = base + (show_dpad ? dpad_w : 0) + (show_start ? start_w : 0) + (show_edit ? edit_w : 0) + (show_r3 ? r3_w : 0);
   int hx = cx - hw / 2;
   ButtonHint(small, &hx, hy, "A", kBtnA, "ADD");
   ButtonHint(small, &hx, hy, "Y", kBtnY, "SWAP IN");
@@ -714,9 +966,11 @@ void RenderStrip(const Scene& s, Strip* strip) {
   ButtonHint(small, &hx, hy, "X", kBtnX, "CLEAR");
   if (show_dpad) ButtonHint(small, &hx, hy, "D-PAD", 0, "BROWSE");
   if (show_start) ButtonHint(small, &hx, hy, "START", 0, "NICKNAME");
+  if (show_edit) ButtonHint(small, &hx, hy, "L3", 0, "EDIT");
   if (show_r3) ButtonHint(small, &hx, hy, "R3", 0, r3);
   ButtonHint(small, &hx, hy, "LB+RB", 0, "CLOSE");
 
+  if (v.ed.open) EditorPanel(v, large, medium, small);
   if (v.kb_open) KeyboardPanel(v, large, medium, small);
 }
 

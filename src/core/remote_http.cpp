@@ -274,6 +274,35 @@ bool WantsClose(const char* request, int len) {
   return false;
 }
 
+int ContentLength(const char* request, int len) {
+  static const char kName[] = "content-length:";
+  for (int i = 0; i < len;) {
+    int end = i;
+    while (end < len && request[end] != '\n') ++end;
+    bool match = end - i >= 15;
+    for (int k = 0; match && k < 15; ++k) {
+      char c = request[i + k];
+      if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+      if (c != kName[k]) match = false;
+    }
+    if (match) {
+      int k = i + 15;
+      while (k < end && (request[k] == ' ' || request[k] == '\t')) ++k;
+      int value = 0;
+      bool any = false;
+      while (k < end && request[k] >= '0' && request[k] <= '9') {
+        any = true;
+        if (value > 10000000) return -1;
+        value = value * 10 + (request[k] - '0');
+        ++k;
+      }
+      return any ? value : -1;
+    }
+    i = end + 1;
+  }
+  return 0;
+}
+
 int ResponseHeader(char* out, int cap, int status, const char* content_type, unsigned length,
                    Cache cache, bool keep_alive) {
   const char* reason = status == 200 ? "OK" : status == 404 ? "Not Found" : status == 400 ? "Bad Request"

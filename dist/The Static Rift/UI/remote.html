@@ -208,6 +208,109 @@
            transition: transform .22s ease; max-width: 600px; margin: 0 auto; pointer-events: none; }
   #toast.bad { background: #46181e; border-color: rgba(255,123,123,.5); color: #ffd0d0; }
   #toast.show { -webkit-transform: none; transform: none; }
+
+  /* ---- Embedded Skylanders Save Editor (Zero-Dependency, Mobile-First) ---- */
+  .btns2 { grid-template-columns: 1fr 1fr 1fr; }
+  #se-open-sheet { color: #8fd3ff; border-color: rgba(61,139,255,.45); }
+  #se-open-hdr { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 99px; white-space: nowrap;
+                 border: 1px solid rgba(140,180,255,.25); color: #8fd3ff; background: rgba(61,139,255,.12); margin-right: 6px; }
+  #se-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; background: #07112b;
+              display: none; flex-direction: column; overflow: hidden; }
+  #se-modal.shown { display: flex; }
+  .se-hdr { flex: none; display: flex; align-items: center; padding: 10px 14px;
+            padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+            background: #10204a; border-bottom: 1px solid rgba(140,180,255,.2); }
+  .se-hdr-t { flex: 1; min-width: 0; margin-right: 8px; }
+  #se-title { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #se-sub { font-size: 11.5px; color: #93a4c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .se-hbtn { flex: none; padding: 7px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+             background: rgba(255,255,255,.08); border: 1px solid rgba(140,180,255,.2); margin-left: 6px; color: #eef3ff; }
+  .se-hbtn.close { background: rgba(255,123,123,.14); border-color: rgba(255,123,123,.35); color: #ffb3b3; }
+  label.se-hbtn { display: inline-block; cursor: pointer; }
+  .se-msg { flex: none; display: none; padding: 8px 14px; font-size: 12.5px; font-weight: 600;
+            background: #183420; color: #c9f5ce; border-bottom: 1px solid rgba(79,214,90,.35); }
+  .se-msg.show { display: block; }
+  .se-msg.bad { background: #46181e; color: #ffd0d0; border-bottom-color: rgba(255,123,123,.4); }
+  .se-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px 20px; max-width: 680px; width: 100%; margin: 0 auto; }
+  .se-empty { text-align: center; padding: 28px 14px; background: #111f43; border: 1px solid rgba(140,180,255,.16); border-radius: 18px; margin-top: 10px; }
+  .se-empty h4 { margin: 0 0 8px; font-size: 17px; }
+  .se-empty p { margin: 0 0 16px; font-size: 13px; color: #93a4c8; line-height: 1.45; }
+  .se-drop { display: inline-block; padding: 13px 20px; border-radius: 14px; background: #3d8bff; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .se-drop-alt { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+                 background: rgba(255,255,255,.07); border: 1px solid rgba(140,180,255,.2); color: #b8c5e3; }
+  .se-card { background: #111f43; border: 1px solid rgba(140,180,255,.16); border-radius: 16px; padding: 12px; margin-bottom: 11px; }
+  .se-card h5 { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .14em; color: #93a4c8; text-transform: uppercase; }
+  .se-meta-line { font-size: 12px; color: #cdd8f2; font-weight: 600; word-break: break-word; }
+  .se-meta-sub { font-size: 11.5px; color: #93a4c8; margin-top: 3px; }
+  .se-crc-strip { display: flex; flex-wrap: wrap; margin-top: 8px; }
+  .se-cb { display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 6px; margin: 0 4px 4px 0; }
+  .se-cb.pass { background: rgba(79,214,90,.16); color: #a9f0b0; border: 1px solid rgba(79,214,90,.35); }
+  .se-cb.fail { background: rgba(255,123,123,.18); color: #ffb3b3; border: 1px solid rgba(255,123,123,.4); }
+  .se-cb.empty { background: rgba(255,255,255,.06); color: #8c9bbd; border: 1px solid rgba(140,180,255,.14); }
+  .se-swap-bar { background: #142754; border: 1px solid rgba(61,139,255,.35); border-radius: 14px; padding: 10px 12px; margin-bottom: 11px; }
+  .se-swrow { display: flex; margin-bottom: 6px; }
+  .se-swbtn { flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #b8c5e3;
+              background: rgba(255,255,255,.06); border: 1px solid rgba(140,180,255,.16); margin-right: 6px; }
+  .se-swbtn:last-child { margin-right: 0; }
+  .se-swbtn.active { background: #3d8bff; border-color: #3d8bff; color: #fff; }
+  .se-note { font-size: 11.5px; color: #b8c5e3; line-height: 1.4; }
+  .se-warn { background: #3a2608; border: 1px solid rgba(255,192,77,.45); border-radius: 14px; padding: 10px 12px; margin-bottom: 11px; color: #ffe1a3; font-size: 12.5px; line-height: 1.4; }
+  .se-warn button { margin-top: 8px; padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 700;
+                    background: rgba(255,192,77,.2); border: 1px solid rgba(255,192,77,.5); color: #ffd98f; }
+  .se-tabs { display: flex; margin-bottom: 11px; }
+  .se-tab { flex: 1; padding: 9px 6px; border-radius: 11px; font-size: 13px; font-weight: 700; color: #b8c5e3;
+            background: rgba(255,255,255,.06); margin-right: 6px; text-align: center; }
+  .se-tab:last-child { margin-right: 0; }
+  .se-tab.active { background: #3d8bff; color: #fff; }
+  .se-row { display: flex; align-items: center; margin-bottom: 9px; }
+  .se-row:last-child { margin-bottom: 0; }
+  .se-lbl { flex: 0 0 96px; font-size: 12.5px; font-weight: 600; color: #b8c5e3; }
+  .se-in, .se-sel { flex: 1; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid rgba(140,180,255,.22);
+                    background: #071028; color: #eef3ff; font: inherit; font-size: 15px; font-weight: 600; padding: 0 10px; outline: 0; -webkit-appearance: none; }
+  .se-in:disabled, .se-sel:disabled { opacity: .45; }
+  .se-mini { flex: none; margin-left: 7px; height: 40px; padding: 0 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+             background: rgba(61,139,255,.18); border: 1px solid rgba(61,139,255,.35); color: #8fd3ff; }
+  .se-mini:disabled { opacity: .38; }
+  .se-chips { display: flex; flex-wrap: wrap; margin: 6px 0 9px; }
+  .se-chip { padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; color: #cdd8f2;
+             background: rgba(255,255,255,.07); border: 1px solid rgba(140,180,255,.18); margin: 0 6px 6px 0; }
+  .se-chip:disabled { opacity: .38; }
+  .se-toggle { display: flex; align-items: center; font-size: 12.5px; color: #cdd8f2; font-weight: 600; margin-top: 6px; cursor: pointer; }
+  .se-toggle input { width: 18px; height: 18px; margin-right: 8px; }
+  .se-grid2 { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 7px; margin-top: 8px; }
+  .se-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-gap: 7px; }
+  .se-chk { display: flex; align-items: center; padding: 8px 9px; border-radius: 10px; background: #0b1634;
+            border: 1px solid rgba(140,180,255,.14); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .se-chk input { width: 17px; height: 17px; margin-right: 8px; flex: none; }
+  .se-hlist { max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+  .se-hrow { display: flex; align-items: center; padding: 7px 6px; border-bottom: 1px solid rgba(140,180,255,.09); font-size: 12px; cursor: pointer; }
+  .se-hrow input { width: 17px; height: 17px; margin-right: 8px; flex: none; }
+  .se-hnum { flex: none; width: 28px; color: #93a4c8; font-weight: 700; }
+  .se-htxt { flex: 1; min-width: 0; color: #eef3ff; padding-right: 6px; }
+  .se-hbon { flex: none; font-size: 10.5px; font-weight: 700; color: #8fd3ff; }
+  .se-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 10px; }
+  .se-tbl th, .se-tbl td { text-align: left; padding: 5px 4px; border-bottom: 1px solid rgba(140,180,255,.12); }
+  .se-tbl th { color: #93a4c8; font-size: 10.5px; text-transform: uppercase; }
+  .se-hex { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; line-height: 1.45;
+            background: #060d22; border: 1px solid rgba(140,180,255,.16); border-radius: 10px; padding: 8px;
+            overflow-x: auto; max-height: 340px; overflow-y: auto; white-space: pre; }
+  .se-hx-row { color: #cdd8f2; }
+  .se-hx-row.s0 { color: #8fd3ff; }
+  .se-hx-row.tr { color: #7082a8; }
+  .se-hx-row.a0 { color: #a9f0b0; }
+  .se-hx-row.a2 { color: #ffd98f; }
+  .se-hx-b { color: #93a4c8; font-weight: 700; }
+  .se-hx-a { color: #7f90b5; }
+  .se-foot { flex: none; display: none; padding: 10px 14px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+             background: #10204a; border-top: 1px solid rgba(140,180,255,.2); }
+  .se-fbtn { flex: 1; height: 44px; border-radius: 12px; font-size: 13.5px; font-weight: 700; margin-right: 8px;
+             background: rgba(255,255,255,.09); border: 1px solid rgba(140,180,255,.2); color: #eef3ff; }
+  .se-fbtn:last-child { margin-right: 0; }
+  .se-fbtn.primary { background: #3d8bff; border: 0; color: #fff; }
+  .se-fbtn.xbox { background: #2ca842; border: 0; color: #fff; }
+  .se-danger { width: 100%; height: 42px; border-radius: 11px; font-size: 13.5px; font-weight: 700;
+               background: #8a2430; color: #fff; margin-top: 8px; }
+  .se-danger:disabled { opacity: .4; }
 </style>
 </head>
 <body>
@@ -219,7 +322,7 @@
   </header>
   <section class="rift">
     <div class="rift-top"><h3>ON THE RIFT<b id="count"></b></h3>
-      <div class="tools"><button id="quick" type="button" title="Quick tap: one tap swaps a figure in">&#9889; Quick tap</button>
+      <div class="tools"><button id="se-open-hdr" type="button" title="Open Skylanders Save Editor">&#9998; Editor</button><button id="quick" type="button" title="Quick tap: one tap swaps a figure in">&#9889; Quick tap</button>
       <button id="clear" type="button" disabled>Clear all</button></div></div>
     <div class="onrow" id="on"></div>
   </section>
@@ -260,6 +363,7 @@
   <div class="btns2">
     <button class="btn small" id="fav" type="button">&#9734; Favorite</button>
     <button class="btn small" id="lists" type="button">&#9776; Lists</button>
+    <button class="btn small" id="se-open-sheet" type="button">&#9998; Edit</button>
   </div>
   <div class="note">Swap in takes off the figures of the same kind first. Game progress is saved into the figure's file, as with the menu.</div>
 </section>
@@ -278,6 +382,218 @@
   <div class="drow"><button id="pdone" class="go" type="button">Done</button></div>
 </section>
 <div id="toast"></div>
+
+<section id="se-modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="se-hdr">
+    <div class="se-hdr-t">
+      <div id="se-title">Skylanders Save Editor</div>
+      <div id="se-sub">Offline 1KB / 2KB Dump Editor</div>
+    </div>
+    <label class="se-hbtn">Load<input id="se-file-top" type="file" accept=".sky,.bin,.dump,.dmp,.mfd" style="display:none"></label>
+    <button id="se-close" class="se-hbtn close" type="button">Close</button>
+  </div>
+  <div id="se-msg" class="se-msg"></div>
+  <div class="se-scroll">
+    <div id="se-empty" class="se-empty">
+      <h4>Load a Skylanders Dump</h4>
+      <p>Supports 1KB (1,024 B) and 2KB Swap Force (2,048 B) dumps in <b>.sky</b>, <b>.bin</b>, <b>.dump</b>, <b>.dmp</b>, or <b>.mfd</b> format — encrypted or decrypted, auto-detected offline on your phone.</p>
+      <label class="se-drop">Choose Dump File<input id="se-file" type="file" accept=".sky,.bin,.dump,.dmp,.mfd" style="display:none"></label><br>
+      <button id="se-load-tpl" class="se-drop-alt" type="button">Create Blank 1KB Test Dump</button>
+    </div>
+
+    <div id="se-body" style="display:none">
+      <div class="se-card">
+        <div id="se-meta-id" class="se-meta-line"></div>
+        <div id="se-meta-mode" class="se-meta-sub"></div>
+        <div id="se-crc-strip" class="se-crc-strip"></div>
+      </div>
+
+      <div id="se-swap-bar" class="se-swap-bar" style="display:none">
+        <div class="se-swrow">
+          <button id="se-half-0" class="se-swbtn active" type="button">Top Half</button>
+          <button id="se-half-1" class="se-swbtn" type="button">Bottom Half</button>
+        </div>
+        <div id="se-swap-note" class="se-note"></div>
+      </div>
+
+      <div id="se-imag-warn" class="se-warn" style="display:none">
+        <div id="se-imag-text"></div>
+        <button id="se-imag-unlock" type="button">Unlock Advanced Override</button>
+      </div>
+
+      <div class="se-card" style="padding:10px 12px">
+        <div class="se-swrow" style="margin-bottom:0">
+          <button id="se-automax-a" class="se-swbtn active" style="background:#2ca842;border-color:#2ca842" type="button">&#9889; Auto-Max (Path A)</button>
+          <button id="se-automax-b" class="se-swbtn active" style="background:#3d8bff;border-color:#3d8bff" type="button">&#9889; Auto-Max (Path B)</button>
+        </div>
+      </div>
+
+      <div class="se-tabs">
+        <button id="se-tab-stats" class="se-tab active" type="button">Stats</button>
+        <button id="se-tab-upgrades" class="se-tab" type="button">Upgrades &amp; Heroics</button>
+        <button id="se-tab-hex" class="se-tab" type="button">Hex &amp; Tools</button>
+      </div>
+
+      <!-- TAB 1: STATS -->
+      <div id="se-pane-stats">
+        <div id="se-top-only-note" class="se-warn" style="display:none">
+          Editing a <b>Swap Force Bottom Half</b>: Gold, XP/Level, Nickname, Hats, and Playtime are stored on the <b>Top Half</b>. Switch to the Top Half to edit shared stats, or go to <b>Upgrades &amp; Heroics</b> for Bottom upgrades.
+        </div>
+
+        <div class="se-card">
+          <h5>Currency &amp; Identity</h5>
+          <div class="se-row">
+            <span class="se-lbl">Gold</span>
+            <input id="se-gold" class="se-in" type="number" min="0" max="65535">
+            <button id="se-gold-max" class="se-mini" type="button">Max</button>
+          </div>
+          <div class="se-row">
+            <span class="se-lbl">Nickname</span>
+            <input id="se-nick" class="se-in" type="text" maxlength="15" placeholder="UTF-16LE (max 15)">
+            <span id="se-nick-count" class="se-meta-sub" style="margin-left:7px;min-width:34px;text-align:right">0/15</span>
+          </div>
+          <div class="se-row">
+            <span class="se-lbl">Hero Points</span>
+            <input id="se-hp" class="se-in" type="number" min="0" max="100">
+            <button id="se-hp-max" class="se-mini" type="button">Max</button>
+          </div>
+        </div>
+
+        <div class="se-card">
+          <h5>Experience &amp; Level · <span id="se-lv-badge" style="color:#eef3ff">Level 1</span></h5>
+          <div class="se-chips">
+            <button id="se-lv-1" class="se-chip" type="button">Lv 1</button>
+            <button id="se-lv-10" class="se-chip" type="button">Lv 10 (SSA)</button>
+            <button id="se-lv-15" class="se-chip" type="button">Lv 15 (Giants)</button>
+            <button id="se-lv-20" class="se-chip" type="button">Lv 20 (Max)</button>
+          </div>
+          <div class="se-row">
+            <span class="se-lbl">SSA XP</span>
+            <input id="se-xp-ssa" class="se-in" type="number" min="0" max="33000">
+          </div>
+          <div class="se-row">
+            <span class="se-lbl">Giants XP</span>
+            <input id="se-xp-giants" class="se-in" type="number" min="0" max="63500">
+          </div>
+          <div class="se-row">
+            <span class="se-lbl">Swap+ XP</span>
+            <input id="se-xp-swap" class="se-in" type="number" min="0" max="101000">
+          </div>
+          <label class="se-toggle"><input id="se-safe-mode" type="checkbox">SSA / Cemu Safe Mode (cap 33,000 XP, skip Area 2/3)</label>
+        </div>
+
+        <div class="se-card">
+          <h5>Hats &amp; Playtime</h5>
+          <div class="se-row">
+            <span class="se-lbl">Hat Preset</span>
+            <select id="se-hat-sel" class="se-sel"></select>
+          </div>
+          <div class="se-row">
+            <span class="se-lbl">Hat ID (0–280)</span>
+            <input id="se-hat-id" class="se-in" type="number" min="0" max="280">
+          </div>
+          <div class="se-row">
+            <span class="se-lbl">Playtime</span>
+            <div class="se-grid3" style="flex:1">
+              <input id="se-pt-h" class="se-in" type="number" min="0" placeholder="Hrs" aria-label="Hours">
+              <input id="se-pt-m" class="se-in" type="number" min="0" max="59" placeholder="Min" aria-label="Minutes">
+              <input id="se-pt-s" class="se-in" type="number" min="0" max="59" placeholder="Sec" aria-label="Seconds">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: UPGRADES & HEROIC CHALLENGES -->
+      <div id="se-pane-upgrades" style="display:none">
+        <div class="se-card">
+          <h5>Upgrades &amp; Path · <span id="se-upg-hex" style="color:#8fd3ff">0x0000</span></h5>
+          <div class="se-row">
+            <span class="se-lbl">Upgrade Path</span>
+            <select id="se-path" class="se-sel">
+              <option value="none">No Path Chosen</option>
+              <option value="left">Path A / Left (Top)</option>
+              <option value="right">Path B / Right (Bottom)</option>
+            </select>
+          </div>
+          <div class="se-chips">
+            <button id="se-upg-max-l" class="se-chip" type="button">Max All (Path A)</button>
+            <button id="se-upg-max-r" class="se-chip" type="button">Max All (Path B)</button>
+            <button id="se-upg-clr" class="se-chip" type="button">Clear</button>
+          </div>
+          <div class="se-grid2">
+            <label class="se-chk"><input id="se-u-b1" type="checkbox">Base Upgrade 1</label>
+            <label class="se-chk"><input id="se-u-b2" type="checkbox">Base Upgrade 2</label>
+            <label class="se-chk"><input id="se-u-b3" type="checkbox">Base Upgrade 3</label>
+            <label id="se-u-b4-wrap" class="se-chk"><input id="se-u-b4" type="checkbox">Base Upgrade 4</label>
+            <label class="se-chk"><input id="se-u-p1" type="checkbox">Path Upgrade 1</label>
+            <label class="se-chk"><input id="se-u-p2" type="checkbox">Path Upgrade 2</label>
+            <label id="se-u-p3-wrap" class="se-chk"><input id="se-u-p3" type="checkbox">Path Upgrade 3</label>
+            <label class="se-chk"><input id="se-u-sg" type="checkbox">Soul Gem</label>
+          </div>
+        </div>
+
+        <div id="se-extra-upg-card" class="se-card">
+          <h5>Extra Upgrades (Giants+ · Area 2/3 +0x06)</h5>
+          <div class="se-note" style="margin-bottom:8px">Series 2/3/4 reposes (Wow Pow), SuperChargers / path-switching figures (Alternate Path 1–3), and Senseis (Sky-Chi) store extra upgrades here.</div>
+          <div class="se-grid2">
+            <label class="se-chk" style="grid-column:1 / -1"><input id="se-u-wp" type="checkbox"><span id="se-u-wp-lbl">Wow Pow (Series 2/3/4 · +0x06 b0)</span></label>
+            <label class="se-chk"><input id="se-u-ap1" type="checkbox">Alt Path Upgrade 1</label>
+            <label class="se-chk"><input id="se-u-ap2" type="checkbox">Alt Path Upgrade 2</label>
+            <label class="se-chk"><input id="se-u-ap3" type="checkbox">Alt Path Upgrade 3</label>
+          </div>
+        </div>
+
+        <div class="se-card">
+          <h5>Heroic Challenges · <span id="se-h-count" style="color:#eef3ff">0/32 SSA</span></h5>
+          <div class="se-chips">
+            <button id="se-h-all" class="se-chip" type="button">Complete All (32 SSA + 18 Giants)</button>
+            <button id="se-h-none" class="se-chip" type="button">Clear All</button>
+          </div>
+          <label class="se-toggle" style="margin-bottom:6px"><input id="se-gh-all" type="checkbox">All 18 Giants Heroic Challenges (Area 2/3 +0x14)</label>
+          <div id="se-heroics-list" class="se-hlist"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: HEX VIEWER & DIAGNOSTICS -->
+      <div id="se-pane-hex" style="display:none">
+        <div id="se-bak-card" class="se-card" style="display:none">
+          <h5>Pre-Edit Backups &amp; Revert (Hdd1:\The Static Rift\EditorBackups\)</h5>
+          <div id="se-bak-list"></div>
+        </div>
+        <div class="se-card">
+          <h5>CRC-16/CCITT-FALSE Diagnostics</h5>
+          <table class="se-tbl">
+            <thead><tr><th>Checksum</th><th>Stored</th><th>Calc</th><th>Status</th></tr></thead>
+            <tbody id="se-crc-table"></tbody>
+          </table>
+          <button id="se-fix-crc" class="se-swbtn active" style="width:100%" type="button">Recalculate &amp; Fix All CRCs</button>
+        </div>
+
+        <div class="se-card">
+          <h5>64-Block Hex Viewer (1,024 Bytes)</h5>
+          <div class="se-swrow" style="margin-bottom:8px">
+            <button id="se-hex-dec" class="se-swbtn active" type="button">Decrypted</button>
+            <button id="se-hex-enc" class="se-swbtn" type="button">Encrypted</button>
+          </div>
+          <div id="se-hex-grid" class="se-hex"></div>
+        </div>
+
+        <div class="se-card">
+          <h5>Maintenance</h5>
+          <div class="se-note">Clean Figure Reset wipes Areas 0, 1, 2, and 3 while preserving Sector 0 identity (UID, Character ID, Variant ID, Type 0 CRC) and all Sector Trailers.</div>
+          <button id="se-reset-btn" class="se-danger" type="button">Clean Figure Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="se-export-row" class="se-foot">
+    <button id="se-save-xbox" class="se-fbtn xbox" type="button" style="display:none">Save to Xbox</button>
+    <button id="se-export-enc" class="se-fbtn primary" type="button">Export Encrypted .sky</button>
+    <button id="se-export-dec" class="se-fbtn" type="button">Export Decrypted</button>
+  </div>
+</section>
+
 
 <script>
 "use strict";
@@ -1233,9 +1549,1563 @@ document.addEventListener("visibilitychange", function () {
 window.addEventListener("pageshow", function (e) { if (e.persisted) catchUp(); });
 window.addEventListener("online", catchUp);
 
+window.__kaosGetCurrentFigure = function () { return current; };
+window.__kaosCloseSheet = closeSheet;
 refresh();
 startStream();
 })();
+</script>
+<script>
+/* ============================================================================
+   Kaos-Byte Embedded Skylanders Save Editor (Zero-Dependency, Offline)
+   Pure JS: RFC 1321 MD5, FIPS-197 AES-128-ECB, Activision 86-byte KDF,
+   CRC-16/CCITT-FALSE (Types 0, 1, 2, 3, 6), 1KB & 2KB Swap Force, Imaginators
+   Verified against Xbox 360 Skylanders binary layouts (SSA through Imaginators)
+   ============================================================================ */
+(function () {
+"use strict";
+
+var $ = function (id) { return document.getElementById(id); };
+
+// ---------------------------------------------------------------------------
+// 1. RFC 1321 MD5 (Pure JS, Uint8Array -> Uint8Array[16])
+// ---------------------------------------------------------------------------
+var MD5_K = new Uint32Array([
+  0xd76aa478,0xe8c7b756,0x242070db,0xc1bdceee,0xf57c0faf,0x4787c62a,0xa8304613,0xfd469501,
+  0x698098d8,0x8b44f7af,0xffff5bb1,0x895cd7be,0x6b901122,0xfd987193,0xa679438e,0x49b40821,
+  0xf61e2562,0xc040b340,0x265e5a51,0xe9b6c7aa,0xd62f105d,0x02441453,0xd8a1e681,0xe7d3fbc8,
+  0x21e1cde6,0xc33707d6,0xf4d50d87,0x455a14ed,0xa9e3e905,0xfcefa3f8,0x676f02d9,0x8d2a4c8a,
+  0xfffa3942,0x8771f681,0x6d9d6122,0xfde5380c,0xa4beea44,0x4bdecfa9,0xf6bb4b60,0xbebfbc70,
+  0x289b7ec6,0xeaa127fa,0xd4ef3085,0x04881d05,0xd9d4d039,0xe6db99e5,0x1fa27cf8,0xc4ac5665,
+  0xf4292244,0x432aff97,0xab9423a7,0xfc93a039,0x655b59c3,0x8f0ccc92,0xffeff47d,0x85845dd1,
+  0x6fa87e4f,0xfe2ce6e0,0xa3014314,0x4e0811a1,0xf7537e82,0xbd3af235,0x2ad7d2bb,0xeb86d391
+]);
+var MD5_S = [
+  7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
+  5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+  4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
+  6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21
+];
+function md5(bytes) {
+  var len = bytes.length;
+  var padLen = ((len + 8) >> 6) * 64 + 64;
+  var buf = new Uint8Array(padLen);
+  buf.set(bytes, 0);
+  buf[len] = 0x80;
+  var bitLenLo = (len * 8) >>> 0;
+  var bitLenHi = Math.floor(len / 0x20000000) >>> 0;
+  buf[padLen - 8] = bitLenLo & 255;
+  buf[padLen - 7] = (bitLenLo >>> 8) & 255;
+  buf[padLen - 6] = (bitLenLo >>> 16) & 255;
+  buf[padLen - 5] = (bitLenLo >>> 24) & 255;
+  buf[padLen - 4] = bitLenHi & 255;
+  buf[padLen - 3] = (bitLenHi >>> 8) & 255;
+  buf[padLen - 2] = (bitLenHi >>> 16) & 255;
+  buf[padLen - 1] = (bitLenHi >>> 24) & 255;
+
+  var a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  var M = new Uint32Array(16);
+  for (var off = 0; off < padLen; off += 64) {
+    for (var j = 0; j < 16; j++) {
+      var o = off + j * 4;
+      M[j] = (buf[o] | (buf[o + 1] << 8) | (buf[o + 2] << 16) | (buf[o + 3] << 24)) >>> 0;
+    }
+    var A = a0, B = b0, C = c0, D = d0;
+    for (var i = 0; i < 64; i++) {
+      var F, g;
+      if (i < 16) { F = (B & C) | ((~B) & D); g = i; }
+      else if (i < 32) { F = (D & B) | ((~D) & C); g = (5 * i + 1) & 15; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) & 15; }
+      else { F = C ^ (B | (~D)); g = (7 * i) & 15; }
+      var tmp = (F + A + MD5_K[i] + M[g]) >>> 0;
+      A = D; D = C; C = B;
+      var s = MD5_S[i];
+      B = (B + (((tmp << s) | (tmp >>> (32 - s))) >>> 0)) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  var out = new Uint8Array(16);
+  var w = [a0, b0, c0, d0];
+  for (var k = 0; k < 4; k++) {
+    out[k * 4] = w[k] & 255;
+    out[k * 4 + 1] = (w[k] >>> 8) & 255;
+    out[k * 4 + 2] = (w[k] >>> 16) & 255;
+    out[k * 4 + 3] = (w[k] >>> 24) & 255;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// 2. FIPS-197 AES-128-ECB (Pure JS, 16-byte block encrypt & decrypt)
+// ---------------------------------------------------------------------------
+var AES_SBOX = new Uint8Array([
+  0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,
+  0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,
+  0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,
+  0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,
+  0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,
+  0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,
+  0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,
+  0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,
+  0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,
+  0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,
+  0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,
+  0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,
+  0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,
+  0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,
+  0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,
+  0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16
+]);
+var AES_INV_SBOX = new Uint8Array(256);
+for (var _si = 0; _si < 256; _si++) AES_INV_SBOX[AES_SBOX[_si]] = _si;
+var AES_RCON = [0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36];
+
+function xtime(a) { return ((a << 1) ^ ((a & 0x80) ? 0x1b : 0)) & 0xff; }
+function gmul(a, b) {
+  var p = 0;
+  for (var i = 0; i < 8; i++) {
+    if (b & 1) p ^= a;
+    a = xtime(a);
+    b >>>= 1;
+  }
+  return p;
+}
+function aesExpandKey(key) {
+  var rk = new Uint8Array(176);
+  rk.set(key, 0);
+  var i = 16, rcon = 0;
+  while (i < 176) {
+    var t0 = rk[i - 4], t1 = rk[i - 3], t2 = rk[i - 2], t3 = rk[i - 1];
+    if (i % 16 === 0) {
+      var tmp = t0;
+      t0 = AES_SBOX[t1] ^ AES_RCON[rcon++];
+      t1 = AES_SBOX[t2];
+      t2 = AES_SBOX[t3];
+      t3 = AES_SBOX[tmp];
+    }
+    rk[i] = rk[i - 16] ^ t0;
+    rk[i + 1] = rk[i - 15] ^ t1;
+    rk[i + 2] = rk[i - 14] ^ t2;
+    rk[i + 3] = rk[i - 13] ^ t3;
+    i += 4;
+  }
+  return rk;
+}
+function aesEncryptBlock(block, key) {
+  var rk = aesExpandKey(key);
+  var s = new Uint8Array(16);
+  for (var i = 0; i < 16; i++) s[i] = block[i] ^ rk[i];
+  for (var round = 1; round <= 10; round++) {
+    for (var j = 0; j < 16; j++) s[j] = AES_SBOX[s[j]];
+    var t;
+    t = s[1]; s[1] = s[5]; s[5] = s[9]; s[9] = s[13]; s[13] = t;
+    t = s[2]; s[2] = s[10]; s[10] = t; t = s[6]; s[6] = s[14]; s[14] = t;
+    t = s[15]; s[15] = s[11]; s[11] = s[7]; s[7] = s[3]; s[3] = t;
+    if (round < 10) {
+      for (var c = 0; c < 4; c++) {
+        var o = c * 4;
+        var a0 = s[o], a1 = s[o + 1], a2 = s[o + 2], a3 = s[o + 3];
+        var xr = a0 ^ a1 ^ a2 ^ a3;
+        s[o]     = a0 ^ xr ^ xtime(a0 ^ a1);
+        s[o + 1] = a1 ^ xr ^ xtime(a1 ^ a2);
+        s[o + 2] = a2 ^ xr ^ xtime(a2 ^ a3);
+        s[o + 3] = a3 ^ xr ^ xtime(a3 ^ a0);
+      }
+    }
+    var ro = round * 16;
+    for (var k = 0; k < 16; k++) s[k] ^= rk[ro + k];
+  }
+  return s;
+}
+function aesDecryptBlock(block, key) {
+  var rk = aesExpandKey(key);
+  var s = new Uint8Array(16);
+  for (var i = 0; i < 16; i++) s[i] = block[i] ^ rk[160 + i];
+  for (var round = 9; round >= 0; round--) {
+    var t;
+    t = s[13]; s[13] = s[9]; s[9] = s[5]; s[5] = s[1]; s[1] = t;
+    t = s[2]; s[2] = s[10]; s[10] = t; t = s[6]; s[6] = s[14]; s[14] = t;
+    t = s[3]; s[3] = s[7]; s[7] = s[11]; s[11] = s[15]; s[15] = t;
+    for (var j = 0; j < 16; j++) s[j] = AES_INV_SBOX[s[j]];
+    var ro = round * 16;
+    for (var k = 0; k < 16; k++) s[k] ^= rk[ro + k];
+    if (round > 0) {
+      for (var c = 0; c < 4; c++) {
+        var o = c * 4;
+        var a0 = s[o], a1 = s[o + 1], a2 = s[o + 2], a3 = s[o + 3];
+        s[o]     = gmul(a0, 14) ^ gmul(a1, 11) ^ gmul(a2, 13) ^ gmul(a3, 9);
+        s[o + 1] = gmul(a0, 9)  ^ gmul(a1, 14) ^ gmul(a2, 11) ^ gmul(a3, 13);
+        s[o + 2] = gmul(a0, 13) ^ gmul(a1, 9)  ^ gmul(a2, 14) ^ gmul(a3, 11);
+        s[o + 3] = gmul(a0, 11) ^ gmul(a1, 13) ^ gmul(a2, 9)  ^ gmul(a3, 14);
+      }
+    }
+  }
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Activision 86-byte Key Derivation & CRC-16/CCITT-FALSE
+// ---------------------------------------------------------------------------
+var ACTIVISION_HASH_CONST = new Uint8Array([
+  0x20,0x43,0x6F,0x70,0x79,0x72,0x69,0x67,0x68,0x74,0x20,0x28,0x43,0x29,0x20,0x32,
+  0x30,0x31,0x30,0x20,0x41,0x63,0x74,0x69,0x76,0x69,0x73,0x69,0x6F,0x6E,0x2E,0x20,
+  0x41,0x6C,0x6C,0x20,0x52,0x69,0x67,0x68,0x74,0x73,0x20,0x52,0x65,0x73,0x65,0x72,
+  0x76,0x65,0x64,0x2E,0x20
+]);
+
+function deriveBlockKey(dump1k, blockIdx) {
+  var hashIn = new Uint8Array(86);
+  hashIn.set(dump1k.subarray(0, 32), 0);
+  hashIn[32] = blockIdx & 0xff;
+  hashIn.set(ACTIVISION_HASH_CONST, 33);
+  return md5(hashIn);
+}
+
+function isSectorTrailer(b) { return ((b + 1) & 3) === 0; }
+function isBlockZero(buf, off) {
+  for (var i = 0; i < 16; i++) if (buf[off + i] !== 0) return false;
+  return true;
+}
+
+function areaIsEmpty(d, base, blocks) {
+  for (var i = 0; i < blocks.length; i++) {
+    if (!isBlockZero(d, base + blocks[i] * 16)) return false;
+  }
+  return true;
+}
+
+function decryptDump1K(raw) {
+  var out = new Uint8Array(1024);
+  out.set(raw.subarray(0, 1024), 0);
+  for (var b = 8; b < 64; b++) {
+    if (isSectorTrailer(b)) continue;
+    var off = b * 16;
+    if (isBlockZero(out, off)) continue;
+    var key = deriveBlockKey(out, b);
+    var dec = aesDecryptBlock(out.subarray(off, off + 16), key);
+    out.set(dec, off);
+  }
+  return out;
+}
+
+function encryptDump1K(dec) {
+  var out = new Uint8Array(1024);
+  out.set(dec.subarray(0, 1024), 0);
+  // Encrypt EVERY block of each populated save area (including all-zero plaintext blocks like
+  // empty nicknames), while keeping uninitialized/virgin areas (e.g., Area 2/3 in SSA Safe Mode
+  // or a clean-reset figure) as unencrypted zeros.
+  var a0Pop = !areaIsEmpty(dec, 0x080, [0,1,2,4,5,6,8]);
+  var a1Pop = !areaIsEmpty(dec, 0x240, [0,1,2,4,5,6,8]);
+  var a2Pop = !areaIsEmpty(dec, 0x110, [0,1,3,4]);
+  var a3Pop = !areaIsEmpty(dec, 0x2d0, [0,1,3,4]);
+  function blockMustEncrypt(b) {
+    if (a0Pop && (b === 0x08 || b === 0x09 || b === 0x0a || b === 0x0c || b === 0x0d || b === 0x0e || b === 0x10)) return true;
+    if (a1Pop && (b === 0x24 || b === 0x25 || b === 0x26 || b === 0x28 || b === 0x29 || b === 0x2a || b === 0x2c)) return true;
+    if (a2Pop && (b === 0x11 || b === 0x12 || b === 0x14 || b === 0x15)) return true;
+    if (a3Pop && (b === 0x2d || b === 0x2e || b === 0x30 || b === 0x31)) return true;
+    return !isBlockZero(dec, b * 16);
+  }
+  for (var b = 8; b < 64; b++) {
+    if (isSectorTrailer(b)) continue;
+    if (!blockMustEncrypt(b)) continue;
+    var off = b * 16;
+    var key = deriveBlockKey(out, b);
+    var enc = aesEncryptBlock(out.subarray(off, off + 16), key);
+    out.set(enc, off);
+  }
+  return out;
+}
+
+function crc16ccitt(bytes) {
+  var crc = 0xffff;
+  for (var i = 0; i < bytes.length; i++) {
+    crc ^= (bytes[i] << 8);
+    for (var j = 0; j < 8; j++) {
+      if (crc & 0x8000) crc = ((crc << 1) ^ 0x1021) & 0xffff;
+      else crc = (crc << 1) & 0xffff;
+    }
+  }
+  return crc;
+}
+
+function u16le(b, o) { return (b[o] | (b[o + 1] << 8)) >>> 0; }
+function w16le(b, o, v) { b[o] = v & 0xff; b[o + 1] = (v >>> 8) & 0xff; }
+function u24le(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16)) >>> 0; }
+function w24le(b, o, v) { b[o] = v & 0xff; b[o + 1] = (v >>> 8) & 0xff; b[o + 2] = (v >>> 16) & 0xff; }
+function u32le(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+function w32le(b, o, v) { b[o] = v & 0xff; b[o + 1] = (v >>> 8) & 0xff; b[o + 2] = (v >>> 16) & 0xff; b[o + 3] = (v >>> 24) & 0xff; }
+
+// CRC Types 0, 1, 2, 3, 6
+function calcType0(d) { return crc16ccitt(d.subarray(0, 0x1e)); }
+function calcType1(d, base) {
+  var buf = new Uint8Array(16);
+  buf.set(d.subarray(base, base + 16), 0);
+  buf[0x0e] = 0x05; buf[0x0f] = 0x00;
+  return crc16ccitt(buf);
+}
+function calcType2(d, base) {
+  var buf = new Uint8Array(0x30);
+  buf.set(d.subarray(base + 0x10, base + 0x20), 0x00);
+  buf.set(d.subarray(base + 0x20, base + 0x30), 0x10);
+  buf.set(d.subarray(base + 0x40, base + 0x50), 0x20);
+  return crc16ccitt(buf);
+}
+function calcType3(d, base) {
+  var buf = new Uint8Array(0x110); // 0x30 data + 0xE0 zeroes
+  buf.set(d.subarray(base + 0x50, base + 0x60), 0x00);
+  buf.set(d.subarray(base + 0x60, base + 0x70), 0x10);
+  buf.set(d.subarray(base + 0x80, base + 0x90), 0x20);
+  return crc16ccitt(buf);
+}
+function calcType6(d, base) {
+  var buf = new Uint8Array(0x40);
+  buf.set(d.subarray(base + 0x00, base + 0x10), 0x00);
+  buf.set(d.subarray(base + 0x10, base + 0x20), 0x10);
+  buf.set(d.subarray(base + 0x30, base + 0x40), 0x20);
+  buf.set(d.subarray(base + 0x40, base + 0x50), 0x30);
+  buf[0] = 0x06; buf[1] = 0x01;
+  return crc16ccitt(buf);
+}
+
+function checkAllCRCs(d) {
+  var t0s = u16le(d, 0x1e), t0c = calcType0(d);
+  function checkPrimary(base) {
+    var empty = areaIsEmpty(d, base, [0,1,2,4,5,6,8]);
+    var t1s = u16le(d, base + 0x0e), t1c = calcType1(d, base);
+    var t2s = u16le(d, base + 0x0c), t2c = calcType2(d, base);
+    var t3s = u16le(d, base + 0x0a), t3c = calcType3(d, base);
+    return {
+      empty: empty,
+      t1: { stored: t1s, calc: t1c, ok: !empty && t1s === t1c },
+      t2: { stored: t2s, calc: t2c, ok: !empty && t2s === t2c },
+      t3: { stored: t3s, calc: t3c, ok: !empty && t3s === t3c }
+    };
+  }
+  function checkSecondary(base) {
+    var empty = areaIsEmpty(d, base, [0,1,3,4]);
+    var t6s = u16le(d, base + 0x00), t6c = calcType6(d, base);
+    return { empty: empty, t6: { stored: t6s, calc: t6c, ok: !empty && t6s === t6c } };
+  }
+  return {
+    t0: { stored: t0s, calc: t0c, ok: t0s === t0c },
+    a0: checkPrimary(0x080),
+    a1: checkPrimary(0x240),
+    a2: checkSecondary(0x110),
+    a3: checkSecondary(0x2d0)
+  };
+}
+
+function detectEncryption(raw1k) {
+  var cRaw = checkAllCRCs(raw1k);
+  var rawValid = cRaw.a0.t1.ok || cRaw.a1.t1.ok;
+  var allAreasEmpty = cRaw.a0.empty && cRaw.a1.empty;
+  if (rawValid) return { encrypted: false, fresh: false, dec: new Uint8Array(raw1k) };
+  if (allAreasEmpty) return { encrypted: true, fresh: true, dec: new Uint8Array(raw1k) };
+  var dec = decryptDump1K(raw1k);
+  var cDec = checkAllCRCs(dec);
+  if (cDec.a0.t1.ok || cDec.a1.t1.ok || cDec.a0.t2.ok || cDec.a1.t2.ok) {
+    return { encrypted: true, fresh: false, dec: dec };
+  }
+  return { encrypted: true, fresh: false, dec: dec };
+}
+
+function pickActiveArea(d) {
+  var c = checkAllCRCs(d);
+  var a0ok = c.a0.t1.ok, a1ok = c.a1.t1.ok;
+  if (a0ok && !a1ok) return 0;
+  if (a1ok && !a0ok) return 1;
+  var s0 = d[0x089], s1 = d[0x249];
+  if (s1 === s0) return 0;
+  var diff = (s1 - s0) & 0xff;
+  return (diff > 0 && diff < 128) ? 1 : 0;
+}
+
+function pickActiveSecArea(d) {
+  var c = checkAllCRCs(d);
+  var a2ok = c.a2.t6.ok, a3ok = c.a3.t6.ok;
+  if (a2ok && !a3ok) return 2;
+  if (a3ok && !a2ok) return 3;
+  var s2 = d[0x112], s3 = d[0x2d2];
+  if (s3 === s2) return 2;
+  var diff = (s3 - s2) & 0xff;
+  return (diff > 0 && diff < 128) ? 3 : 2;
+}
+
+// ---------------------------------------------------------------------------
+// 4. Skylanders Tables (Levels, Hats, 32 SSA Heroic Challenges, Toy Code)
+// ---------------------------------------------------------------------------
+var LEVEL_XP = [
+  0, 1000, 2200, 3800, 6000, 9000, 13000, 18200, 24800, 33000,
+  42700, 53900, 66600, 80800, 96500, 113700, 132400, 152600, 174300, 197500
+];
+function xpToLevel(totalXp) {
+  var lv = 1;
+  for (var i = 0; i < LEVEL_XP.length; i++) {
+    if (totalXp >= LEVEL_XP[i]) lv = i + 1;
+  }
+  return lv;
+}
+
+var HEROIC_CHALLENGES = [
+  ["Chompy Chomp-Down", "Warnado", "Elemental +9"],
+  ["This Bomb's for You", "Ghost Roaster", "Armor +3"],
+  ["Jump For It!", "Wrecking Ball", "Speed +8"],
+  ["Where Art Thou, Paintings", "Spyro", "Crit +5"],
+  ["Lair of the Giant Spiders", "Prism Break", "Crit +5"],
+  ["Fight, Teleport, Fight Some More!", "Lightning Rod", "Armor +3"],
+  ["The Three Teleporters", "Hex", "Armor +3"],
+  ["Stop, Sheep Thieves!", "Dino-Rang", "Armor +3"],
+  ["Mining for Charms", "Bash", "Crit +5"],
+  ["Dungeoness Creeps", "Cynder", "Crit +5"],
+  ["Mining is the Key", "Ignitor", "Speed +8"],
+  ["Mission Achomplished", "Stump Smash", "Armor +3"],
+  ["Pod Gauntlet", "Chop Chop", "Elemental +9"],
+  ["Time's A-Wastin'", "Sonic Boom", "Crit +5"],
+  ["Save the Purple Chompies!", "Drobot", "Speed +8"],
+  ["Spawner Cave", "Terrafin", "Crit +5"],
+  ["Arachnid Antechamber", "Sunburn", "Armor +3"],
+  ["Hobson's Choice", "Trigger Happy", "Speed +8"],
+  ["Isle of the Automatons", "Eruptor", "Elemental +9"],
+  ["You Break It, You Buy It!", "Double Trouble", "Speed +8"],
+  ["Minefield Mishap", "Stealth Elf", "Speed +8"],
+  ["Lobs O' Fun", "Whirlwind", "Crit +5"],
+  ["Spell Punked!", "Voodood", "Armor +3"],
+  ["Charm Hunt", "Wham-Shell", "Crit +5"],
+  ["Flip the Script", "Camo", "Armor +3"],
+  ["You've Stolen My Hearts!", "Zook", "Crit +5"],
+  ["Bombs to the Walls", "Flameslinger", "Elemental +9"],
+  ["Operation: Sheep Freedom", "Boomer", "Crit +5"],
+  ["Jailbreak!", "Gill Grunt", "Armor +3"],
+  ["Environmentally Unfriendly", "Drill Sergeant", "Elemental +9"],
+  ["Chemical Cleanup", "Slam Bam", "Elemental +9"],
+  ["Break the Cats", "Zap", "Armor +3"]
+];
+
+// Unified Hat numbering across all Skylanders games:
+// 1-45: SSA (0x14), 46-96: Giants (+0x05), 97-253: Swap Force/Trap Team (+0x0C), 260-280: SuperChargers (+0x0E = id - 256)
+var COMMON_HATS = [
+  [0, "None (No Hat)"],
+  [1, "Combat Hat (SSA)"],
+  [2, "Napoleon Hat (SSA)"],
+  [3, "Spyder Hat (SSA)"],
+  [4, "Miner Hat (SSA)"],
+  [5, "General's Hat (SSA)"],
+  [6, "Pirate Hat (SSA)"],
+  [7, "Propeller Cap (SSA)"],
+  [8, "Coonskin Cap (SSA)"],
+  [9, "Straw Hat (SSA)"],
+  [10, "Fancy Hat (SSA)"],
+  [11, "Top Hat (SSA)"],
+  [12, "Viking Helmet (SSA)"],
+  [13, "Spiked Hat (SSA)"],
+  [14, "Anvil Hat (SSA)"],
+  [15, "Beret (SSA)"],
+  [16, "Birthday Hat (SSA)"],
+  [17, "Bone Head (SSA)"],
+  [18, "Bowler Hat (SSA)"],
+  [19, "Wabbit Ears (SSA)"],
+  [20, "Tropical Turban (SSA)"],
+  [21, "Chef Hat (SSA)"],
+  [22, "Cowboy Hat (SSA)"],
+  [23, "Rocker Hair (SSA)"],
+  [24, "Royal Crown (SSA)"],
+  [25, "Lil Devil (SSA)"],
+  [26, "Eye Hat (SSA)"],
+  [27, "Fez (SSA)"],
+  [28, "Crown of Light (SSA)"],
+  [29, "Jester Hat (SSA)"],
+  [30, "Winged Hat (SSA)"],
+  [31, "Moose Hat (SSA)"],
+  [32, "Plunger Head (SSA)"],
+  [33, "Pan Hat (SSA)"],
+  [34, "Rocket Hat (SSA)"],
+  [35, "Santa Hat (SSA)"],
+  [36, "Tiki Hat (SSA)"],
+  [37, "Trojan Helmet (SSA)"],
+  [38, "Unicorn Hat (SSA)"],
+  [39, "Wizard Hat (SSA)"],
+  [40, "Pumpkin Hat (SSA)"],
+  [41, "Pirate Doo Rag (SSA)"],
+  [42, "Cossack Hat (SSA)"],
+  [43, "Flower Hat (SSA)"],
+  [44, "Balloon Hat (SSA)"],
+  [45, "Happy Birthday (SSA)"],
+  [46, "Vintage Baseball Cap (Giants)"],
+  [48, "Officer Cap (Giants)"],
+  [49, "Firefighter Helmet (Giants)"],
+  [50, "Graduation Hat (Giants)"],
+  [51, "Lampshade Hat (Giants)"],
+  [52, "Mariachi Hat (Giants)"],
+  [53, "Paper Fast Food Hat (Giants)"],
+  [55, "Police Siren Hat (Giants)"],
+  [56, "Purple Fedora (Giants)"],
+  [57, "Archer Hat (Giants)"],
+  [58, "Safari Hat (Giants)"],
+  [59, "Sailor Hat (Giants)"],
+  [61, "Traffic Cone Hat (Giants)"],
+  [62, "Turban (Giants)"],
+  [64, "Bottle Cap Hat (Giants)"],
+  [65, "Carrot Hat (Giants)"],
+  [66, "Elf Hat (Giants)"],
+  [67, "Fishing Hat (Giants)"],
+  [68, "Future Hat (Giants)"],
+  [70, "Pants Hat (Giants)"],
+  [72, "Toy Soldier Hat (Giants)"],
+  [73, "Trucker Hat (Giants)"],
+  [74, "Umbrella Hat (Giants)"],
+  [75, "Showtime Hat (Giants)"],
+  [77, "Flower Pot Hat (Giants)"],
+  [78, "Funnel Hat (Giants)"],
+  [79, "Scrumshanks Hat (Giants)"],
+  [80, "Biter Hat (Giants)"],
+  [81, "Atom Hat (Giants)"],
+  [82, "Sombrero (Giants)"],
+  [83, "Rasta Hat (Giants)"],
+  [84, "Kufi Hat (Giants)"],
+  [85, "Knight Helm (Giants)"],
+  [86, "Dangling Carrot Hat (Giants)"],
+  [87, "Bronze Top Hat (Giants)"],
+  [88, "Silver Top Hat (Giants)"],
+  [89, "Gold Top Hat (Giants)"],
+  [90, "UFO Hat (Giants)"],
+  [91, "Whirlwind Diadem (Giants)"],
+  [92, "Obsidian Helmet (Giants)"],
+  [95, "Awesome Hat (Giants)"],
+  [97, "Biter Hat (Swap Force)"],
+  [100, "Kaos Crown (Swap Force)"],
+  [106, "Springtime Hat (Swap Force)"],
+  [131, "Rainbow Hat (Swap Force)"],
+  [155, "Tricorn Hat (Trap Team)"],
+  [167, "Kaos Krown (Trap Team)"],
+  [260, "Dive Bomber Helmet (SC)"],
+  [266, "Tomb Buggy Skullcap (SC)"],
+  [270, "Kaos Helmet (SC)"]
+];
+
+function computeToyCode(dump1k) {
+  var limbs = [
+    u16le(dump1k, 0x14), u16le(dump1k, 0x16),
+    u16le(dump1k, 0x18), u16le(dump1k, 0x1a)
+  ];
+  if (!limbs[0] && !limbs[1] && !limbs[2] && !limbs[3]) return "-";
+  var tbl = "23456789BCDFGHJKLMNPQRSTVWXYZ";
+  var chars = [];
+  for (var i = 0; i < 10; i++) {
+    var rem = 0;
+    for (var j = 3; j >= 0; j--) {
+      var cur = rem * 65536 + limbs[j];
+      limbs[j] = Math.floor(cur / 29);
+      rem = cur % 29;
+    }
+    chars.push(tbl.charAt(rem));
+  }
+  chars.reverse();
+  return chars.slice(0, 5).join("") + "-" + chars.slice(5, 10).join("");
+}
+
+function classifyFigure(charId, variantId, metaFig) {
+  var gen = (variantId >>> 12) & 0x0f;
+  var isSwapBottom = (charId >= 1000 && charId <= 1015);
+  var isSwapTop = (charId >= 2000 && charId <= 2015);
+  var isImaginator = (charId >= 600 && charId <= 699) || gen >= 5 ||
+    (metaFig && metaFig.game === 6) ||
+    (metaFig && /Creation Crystal|Sensei|Imaginator/i.test(metaFig.series || ""));
+  var isCrystal = (charId >= 680 && charId <= 699) ||
+    (metaFig && /Creation Crystal/i.test(metaFig.series || ""));
+  var isTrap = (charId >= 210 && charId <= 239) ||
+    (metaFig && /Trap|Villain/i.test((metaFig.series || "") + " " + (metaFig.section || "")) && !/Sensei/i.test(metaFig.series || ""));
+  var isItem = (charId >= 200 && charId <= 209) || (charId >= 300 && charId <= 399) ||
+    (metaFig && /Magic Item|Adventure Pack|Expansion Pack|Battle Arena|Treasure Chest|Promo Item/i.test(metaFig.series || ""));
+  var isVehicle = (charId >= 3200 && charId <= 3599) ||
+    (metaFig && /Vehicle/i.test(metaFig.series || ""));
+  var hasWowPow = !!((variantId >>> 11) & 1) ||
+    (metaFig && /Series [234]/i.test(metaFig.series || ""));
+  var isSuperCharger = !!((variantId >>> 8) & 1) ||
+    (metaFig && /SuperCharger/i.test(metaFig.series || ""));
+  return {
+    charId: charId,
+    variantId: variantId,
+    gen: gen,
+    isSwapBottom: isSwapBottom,
+    isSwapTop: isSwapTop,
+    isSwapper: isSwapTop || isSwapBottom,
+    isImaginator: isImaginator,
+    isCrystal: isCrystal,
+    isTrap: isTrap,
+    isItem: isItem,
+    isVehicle: isVehicle,
+    hardLocked: isCrystal || isTrap || isItem,
+    softLocked: !isCrystal && !isTrap && !isItem && (isImaginator || isVehicle),
+    hasWowPow: hasWowPow,
+    isAltDeco: !!((variantId >>> 10) & 1),
+    isLightCore: !!((variantId >>> 9) & 1),
+    isSuperCharger: isSuperCharger,
+    supportsAltPath: hasWowPow || isSuperCharger || isImaginator
+  };
+}
+
+function readStats(dec) {
+  var active = pickActiveArea(dec);
+  var base = active === 0 ? 0x080 : 0x240;
+  var activeSec = pickActiveSecArea(dec);
+  var secBase = activeSec === 2 ? 0x110 : 0x2d0;
+
+  var xpSsa = u24le(dec, base + 0x00);
+  var gold = u16le(dec, base + 0x03);
+  var playtime = u32le(dec, base + 0x05);
+  var seq0 = dec[0x089], seq1 = dec[0x249];
+  var upgrades = u16le(dec, base + 0x10);
+  var platform = dec[base + 0x13];
+  var hatSsa = u16le(dec, base + 0x14) & 0xff;
+
+  var nick = "";
+  for (var i = 0; i < 15; i++) {
+    var off = i < 8 ? (base + 0x20 + i * 2) : (base + 0x40 + (i - 8) * 2);
+    var ch = u16le(dec, off);
+    if (ch === 0) break;
+    nick += String.fromCharCode(ch);
+  }
+
+  var heroics = u32le(dec, base + 0x56);
+  var heroPoints = u16le(dec, base + 0x5a);
+
+  var secEmpty = areaIsEmpty(dec, secBase, [0,1,3,4]);
+  // Verified Area 2/3 layout:
+  // +0x03 LE16 = Giants XP (0..63500)
+  // +0x05 u8   = Giants Hat (46..96)
+  // +0x06 u8   = bit 0: Wow Pow / Sky-Chi, bits 1-3: Alternate Path Upgrades 1-3
+  // +0x08 LE32 = Swap Force+ XP (0..101000)
+  // +0x0C u8   = Swap Force / Trap Team Hat (97..253)
+  // +0x0E u8   = SuperChargers Hat (260..280, stored as id - 256)
+  // +0x14..+0x16 (block +1, offset +4, 3 bytes) = 18 Giants Heroic Challenges (0x03FFFF)
+  var xpGiants = secEmpty ? 0 : u16le(dec, secBase + 0x03);
+  var hatGiants = secEmpty ? 0 : dec[secBase + 0x05];
+  var extraUpgrades = secEmpty ? 0 : (dec[secBase + 0x06] & 0x0f);
+  var xpSwap = secEmpty ? 0 : u32le(dec, secBase + 0x08);
+  var hatSwap = secEmpty ? 0 : dec[secBase + 0x0c];
+  var hatSC = secEmpty ? 0 : dec[secBase + 0x0e];
+  var giantsHeroics = secEmpty ? 0 : (u24le(dec, secBase + 0x14) & 0x03ffff);
+
+  // Unified equipped Hat ID (0 = None)
+  var hatId = 0;
+  if (hatSC > 0) hatId = hatSC + 256;
+  else if (hatSwap > 0) hatId = hatSwap;
+  else if (hatGiants > 0) hatId = hatGiants;
+  else if (hatSsa > 0) hatId = hatSsa;
+
+  return {
+    activeArea: active,
+    activeSecArea: activeSec,
+    seq0: seq0,
+    seq1: seq1,
+    xpSsa: xpSsa,
+    xpGiants: xpGiants,
+    xpSwap: xpSwap,
+    totalXp: xpSsa + xpGiants + xpSwap,
+    gold: gold,
+    playtime: playtime,
+    upgrades: upgrades,
+    extraUpgrades: extraUpgrades,
+    platform: platform,
+    hatId: hatId,
+    hatSsa: hatSsa,
+    hatGiants: hatGiants,
+    hatSwap: hatSwap,
+    hatSC: hatSC,
+    nick: nick,
+    heroics: heroics,
+    giantsHeroics: giantsHeroics,
+    heroPoints: heroPoints,
+    secEmpty: secEmpty
+  };
+}
+
+function applyStatsToDec(dec, st, safeMode) {
+  var out = new Uint8Array(dec);
+  var active = pickActiveArea(out);
+  var srcBase = active === 0 ? 0x080 : 0x240;
+  var curSeq = out[srcBase + 0x09];
+  var nextSeq = (curSeq + 1) & 0xff;
+  if (nextSeq === 0) nextSeq = 1;
+
+  // Copy active area template to both Area 0 and Area 1 so edits are 100% synced
+  var dataBlockOffsets = [0x00, 0x10, 0x20, 0x40, 0x50, 0x60, 0x80];
+  var bases = [0x080, 0x240];
+  for (var bi = 0; bi < bases.length; bi++) {
+    var dst = bases[bi];
+    if (dst !== srcBase) {
+      for (var k = 0; k < dataBlockOffsets.length; k++) {
+        var o = dataBlockOffsets[k];
+        out.set(out.subarray(srcBase + o, srcBase + o + 16), dst + o);
+      }
+    }
+  }
+
+  // Clamp XP per exact game caps: SSA 0..33000, Giants 0..63500, Swap+ 0..101000
+  var xpSsa = Math.max(0, Math.min(33000, st.xpSsa | 0));
+  var xpGiants = safeMode ? 0 : Math.max(0, Math.min(63500, st.xpGiants | 0));
+  var xpSwap = safeMode ? 0 : Math.max(0, Math.min(101000, st.xpSwap | 0));
+
+  var gold = Math.max(0, Math.min(65535, st.gold | 0));
+  var playtime = Math.max(0, Math.min(0x7fffffff, st.playtime >>> 0));
+  // Preserve bits 10-15 of upgrades field (Giants internal field) while updating bits 0-9
+  var prevUpg = u16le(out, srcBase + 0x10);
+  var upgrades = (st.upgrades & 0x03ff) | (prevUpg & 0xfc00);
+  var extraUpgrades = safeMode ? 0 : ((st.extraUpgrades | 0) & 0x0f);
+
+  // Route unified Hat ID to its exact year slot & clear the other 3 slots (never equip a stray hat!)
+  var hatId = Math.max(0, Math.min(280, st.hatId | 0));
+  var hatSsa = 0, hatGiants = 0, hatSwap = 0, hatSC = 0;
+  if (hatId >= 1 && hatId <= 45) hatSsa = hatId;
+  else if (!safeMode && hatId >= 46 && hatId <= 96) hatGiants = hatId;
+  else if (!safeMode && hatId >= 97 && hatId <= 253) hatSwap = hatId;
+  else if (!safeMode && hatId >= 260 && hatId <= 280) hatSC = hatId - 256;
+
+  var heroics = st.heroics >>> 0;
+  var giantsHeroics = safeMode ? 0 : ((st.giantsHeroics | 0) & 0x03ffff);
+  var heroPoints = Math.max(0, Math.min(100, st.heroPoints | 0));
+  var nick = (st.nick || "").slice(0, 15);
+
+  for (var ai = 0; ai < 2; ai++) {
+    var base = bases[ai];
+    w24le(out, base + 0x00, xpSsa);
+    w16le(out, base + 0x03, gold);
+    w32le(out, base + 0x05, playtime);
+    out[base + 0x09] = (nextSeq + ai) & 0xff;
+    w16le(out, base + 0x10, upgrades);
+    if (out[base + 0x13] === 0) out[base + 0x13] = 0x02; // Xbox 360 platform bit
+    w16le(out, base + 0x14, hatSsa);
+    // CRITICAL: +0x16 bit 0 tells Giants / Swap Force / Trap Team / SuperChargers to count Area 2/3 XP!
+    if (!safeMode) out[base + 0x16] |= 0x01;
+    else out[base + 0x16] &= 0xfe;
+
+    for (var n = 0; n < 16; n++) { out[base + 0x20 + n] = 0; out[base + 0x40 + n] = 0; }
+    for (var c = 0; c < nick.length; c++) {
+      var off = c < 8 ? (base + 0x20 + c * 2) : (base + 0x40 + (c - 8) * 2);
+      w16le(out, off, nick.charCodeAt(c));
+    }
+    w32le(out, base + 0x56, heroics);
+    w16le(out, base + 0x5a, heroPoints);
+
+    // Recalculate CRCs strictly in order: Type 3 -> Type 2 -> Type 1
+    w16le(out, base + 0x0a, calcType3(out, base));
+    w16le(out, base + 0x0c, calcType2(out, base));
+    w16le(out, base + 0x0e, calcType1(out, base));
+  }
+
+  // Secondary Areas (Area 2 @ 0x110 & Area 3 @ 0x2D0) — always valid Type 6 CRCs in normal mode
+  if (!safeMode) {
+    var activeSec = pickActiveSecArea(out);
+    var srcSec = activeSec === 2 ? 0x110 : 0x2d0;
+    var secSeq = ((out[srcSec + 0x02] + 1) & 0xff) || 1;
+    var secOffsets = [0x00, 0x10, 0x30, 0x40];
+    var secBases = [0x110, 0x2d0];
+    for (var sbi = 0; sbi < 2; sbi++) {
+      var sd = secBases[sbi];
+      if (sd !== srcSec) {
+        for (var sk = 0; sk < secOffsets.length; sk++) {
+          var so = secOffsets[sk];
+          out.set(out.subarray(srcSec + so, srcSec + so + 16), sd + so);
+        }
+      }
+      out[sd + 0x02] = (secSeq + sbi) & 0xff;
+      w16le(out, sd + 0x03, xpGiants);      // Giants XP at +0x03 (LE16, max 63500)
+      out[sd + 0x05] = hatGiants & 0xff;    // Giants Hat at +0x05 (0 = none)
+      out[sd + 0x06] = (out[sd + 0x06] & 0xf0) | (extraUpgrades & 0x0f); // bit 0=Wow Pow, bits 1-3=Alt Path
+      w32le(out, sd + 0x08, xpSwap);        // Swap Force+ XP at +0x08 (LE32, max 101000)
+      out[sd + 0x0c] = hatSwap & 0xff;      // Swap Force / Trap Team Hat at +0x0C
+      out[sd + 0x0e] = hatSC & 0xff;        // SuperChargers Hat at +0x0E (id - 256)
+      // 18 Giants Heroic Challenges at block +1, offset +4 (+0x14..+0x16, low 18 bits)
+      var prevGH = u24le(out, sd + 0x14);
+      w24le(out, sd + 0x14, (prevGH & 0xfc0000) | (giantsHeroics & 0x03ffff));
+      w16le(out, sd + 0x00, calcType6(out, sd));
+    }
+  }
+  return out;
+}
+
+function resetFigureDec(dec) {
+  var out = new Uint8Array(dec);
+  for (var b = 8; b < 64; b++) {
+    if (isSectorTrailer(b)) continue;
+    var off = b * 16;
+    for (var i = 0; i < 16; i++) out[off + i] = 0;
+  }
+  w16le(out, 0x1e, calcType0(out));
+  return out;
+}
+
+function fixAllCRCsInPlace(dec) {
+  var out = new Uint8Array(dec);
+  w16le(out, 0x1e, calcType0(out));
+  var pBases = [0x080, 0x240];
+  for (var i = 0; i < 2; i++) {
+    if (!areaIsEmpty(out, pBases[i], [0,1,2,4,5,6,8])) {
+      w16le(out, pBases[i] + 0x0a, calcType3(out, pBases[i]));
+      w16le(out, pBases[i] + 0x0c, calcType2(out, pBases[i]));
+      w16le(out, pBases[i] + 0x0e, calcType1(out, pBases[i]));
+    }
+  }
+  var sBases = [0x110, 0x2d0];
+  for (var j = 0; j < 2; j++) {
+    if (!areaIsEmpty(out, sBases[j], [0,1,3,4])) {
+      w16le(out, sBases[j] + 0x00, calcType6(out, sBases[j]));
+    }
+  }
+  return out;
+}
+
+function autoMaxDec(dec, pathChoice, safeMode, metaFig) {
+  var st = readStats(dec);
+  var info = classifyFigure(u16le(dec, 0x10), u16le(dec, 0x1c), metaFig);
+  var pathBits = (pathChoice === "right") ? 0x0003 : 0x0001;
+  var upg = info.isSwapper
+    ? (pathBits | 0x001c | 0x0060 | 0x0080) // 3 base (2-4) + 2 path (5-6) + Soul Gem (7) = 0x00FD / 0x00FF
+    : (pathBits | 0x003c | 0x01c0 | 0x0200); // 4 base (2-5) + 3 path (6-8) + Soul Gem (9) = 0x03FD / 0x03FF
+  var extraUpg = safeMode ? 0 : (info.isSwapper ? 0x00 : 0x0f); // bit 0=Wow Pow/Sky-Chi + bits 1-3=Alt Path 1-3
+  return applyStatsToDec(dec, {
+    gold: 65000,
+    xpSsa: 33000,
+    xpGiants: safeMode ? 0 : 63500,
+    xpSwap: safeMode ? 0 : 101000,
+    nick: st.nick,            // preserve existing nickname
+    hatId: st.hatId,          // preserve existing hat (stays 0 if none!)
+    playtime: st.playtime,    // preserve playtime
+    heroPoints: 100,
+    upgrades: upg,
+    extraUpgrades: extraUpg,
+    heroics: 0xffffffff,      // all 32 SSA Heroic Challenges
+    giantsHeroics: safeMode ? 0 : 0x03ffff // all 18 Giants Heroic Challenges
+  }, safeMode);
+}
+
+function makeTemplateDump1K(charId) {
+  var d = new Uint8Array(1024);
+  d[0] = 0x4B; d[1] = 0x59; d[2] = 0x2A; d[3] = 0x11;
+  d[4] = d[0] ^ d[1] ^ d[2] ^ d[3];
+  d[5] = 0x81; d[6] = 0x01; d[7] = 0x0F; d[15] = 0x14;
+  w16le(d, 0x10, charId || 0);
+  w16le(d, 0x1e, calcType0(d));
+  d.set([0x0F, 0x0F, 0x0F, 0x69], 0x36);
+  for (var s = 1; s < 16; s++) d.set([0x7F, 0x0F, 0x08, 0x69], s * 64 + 48 + 6);
+  return applyStatsToDec(d, {
+    xpSsa: 0, xpGiants: 0, xpSwap: 0, gold: 0, playtime: 0,
+    upgrades: 0, extraUpgrades: 0, hatId: 0, nick: "", heroics: 0, giantsHeroics: 0, heroPoints: 0
+  }, true);
+}
+
+window.SkyForgeCore = {
+  md5: md5,
+  aesEncryptBlock: aesEncryptBlock,
+  aesDecryptBlock: aesDecryptBlock,
+  deriveBlockKey: deriveBlockKey,
+  crc16ccitt: crc16ccitt,
+  decryptDump1K: decryptDump1K,
+  encryptDump1K: encryptDump1K,
+  calcType0: calcType0,
+  calcType1: calcType1,
+  calcType2: calcType2,
+  calcType3: calcType3,
+  calcType6: calcType6,
+  checkAllCRCs: checkAllCRCs,
+  detectEncryption: detectEncryption,
+  pickActiveArea: pickActiveArea,
+  readStats: readStats,
+  applyStatsToDec: applyStatsToDec,
+  autoMaxDec: autoMaxDec,
+  resetFigureDec: resetFigureDec,
+  fixAllCRCsInPlace: fixAllCRCsInPlace,
+  makeTemplateDump1K: makeTemplateDump1K,
+  classifyFigure: classifyFigure,
+  computeToyCode: computeToyCode,
+  LEVEL_XP: LEVEL_XP,
+  xpToLevel: xpToLevel
+};
+
+// ---------------------------------------------------------------------------
+// 5. Mobile Save Editor UI Controller
+// ---------------------------------------------------------------------------
+var ed = {
+  open: false,
+  fig: null,
+  liveApi: false,
+  filename: "",
+  is2KB: false,
+  activeHalf: 0,
+  halves: [null, null],
+  safeMode: false,
+  hexEncrypted: false,
+  imagUnlocked: false,
+  tab: "stats"
+};
+
+function hex2(n) { return ("0" + (n & 0xff).toString(16).toUpperCase()).slice(-2); }
+function hex4(n) { return ("000" + (n & 0xffff).toString(16).toUpperCase()).slice(-4); }
+function curHalf() { return ed.halves[ed.activeHalf]; }
+
+function loadBufferIntoEditor(buf, name, fromLive) {
+  var u8 = new Uint8Array(buf);
+  if (u8.length !== 1024 && u8.length !== 2048) {
+    showEdStatus("Invalid dump size (" + u8.length + " bytes). Expected 1,024 B (1KB) or 2,048 B (2KB Swap Force).", true);
+    return false;
+  }
+  ed.filename = name || (ed.fig ? (ed.fig.name.replace(/[^a-z0-9_-]+/gi, "_") + ".sky") : "skylander.sky");
+  ed.liveApi = !!fromLive;
+  ed.imagUnlocked = false;
+  if (u8.length === 2048) {
+    ed.is2KB = true;
+    var h0 = detectEncryption(u8.subarray(0, 1024));
+    var h1 = detectEncryption(u8.subarray(1024, 2048));
+    ed.halves = [
+      { dec: h0.dec, origEncrypted: h0.encrypted, fresh: h0.fresh },
+      { dec: h1.dec, origEncrypted: h1.encrypted, fresh: h1.fresh }
+    ];
+    ed.activeHalf = 0;
+  } else {
+    ed.is2KB = false;
+    var h = detectEncryption(u8);
+    ed.halves = [{ dec: h.dec, origEncrypted: h.encrypted, fresh: h.fresh }, null];
+    ed.activeHalf = 0;
+  }
+  showEdStatus((fromLive ? "Loaded live from Xbox 360: " : "Loaded ") + ed.filename + " (" + u8.length + " B)", false);
+  renderEditor();
+  if (fromLive) loadXboxBackups();
+  return true;
+}
+
+function showEdStatus(msg, bad) {
+  var el = $("se-msg");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.className = "se-msg" + (msg ? " show" : "") + (bad ? " bad" : "");
+}
+
+function populateHatSelect() {
+  var sel = $("se-hat-sel");
+  if (!sel || sel.options.length > 0) return;
+  for (var i = 0; i < COMMON_HATS.length; i++) {
+    var opt = document.createElement("option");
+    opt.value = String(COMMON_HATS[i][0]);
+    opt.textContent = COMMON_HATS[i][0] + " — " + COMMON_HATS[i][1];
+    sel.appendChild(opt);
+  }
+}
+
+function buildHeroicList() {
+  var box = $("se-heroics-list");
+  if (!box || box.childNodes.length > 0) return;
+  for (var i = 0; i < HEROIC_CHALLENGES.length; i++) {
+    var row = document.createElement("label");
+    row.className = "se-hrow";
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.setAttribute("data-hbit", String(i));
+    cb.onchange = onFormChange;
+    var num = document.createElement("span");
+    num.className = "se-hnum";
+    num.textContent = "#" + (i + 1);
+    var txt = document.createElement("span");
+    txt.className = "se-htxt";
+    txt.textContent = HEROIC_CHALLENGES[i][0] + " (" + HEROIC_CHALLENGES[i][1] + ")";
+    var bon = document.createElement("span");
+    bon.className = "se-hbon";
+    bon.textContent = HEROIC_CHALLENGES[i][2];
+    row.appendChild(cb); row.appendChild(num); row.appendChild(txt); row.appendChild(bon);
+    box.appendChild(row);
+  }
+}
+
+function setEditorTab(t) {
+  ed.tab = t;
+  var tabs = ["stats", "upgrades", "hex"];
+  for (var i = 0; i < tabs.length; i++) {
+    var b = $("se-tab-" + tabs[i]);
+    var p = $("se-pane-" + tabs[i]);
+    if (b) b.className = "se-tab" + (tabs[i] === t ? " active" : "");
+    if (p) p.style.display = (tabs[i] === t) ? "" : "none";
+  }
+  if (t === "hex") renderHexView();
+}
+
+function renderEditor() {
+  populateHatSelect();
+  buildHeroicList();
+
+  var half = curHalf();
+  $("se-empty").style.display = half ? "none" : "";
+  $("se-body").style.display = half ? "" : "none";
+  $("se-save-xbox").style.display = (half && ed.liveApi) ? "" : "none";
+  $("se-export-row").style.display = half ? "flex" : "none";
+
+  var title = ed.fig ? ed.fig.name : (ed.filename || "Skylanders Save Editor");
+  $("se-title").textContent = title;
+  $("se-sub").textContent = ed.fig
+    ? ((ed.fig.series ? ed.fig.series + " · " : "") + (ed.liveApi ? "Live Xbox Dump" : "Offline Dump Editor"))
+    : (ed.filename ? (ed.is2KB ? "2KB Combined Swap Force Dump" : "1KB Skylanders Dump") : "Load a 1KB / 2KB dump file");
+
+  if (!half) return;
+
+  var dec = half.dec;
+  var charId = u16le(dec, 0x10);
+  var variantId = u16le(dec, 0x1c);
+  var info = classifyFigure(charId, variantId, ed.fig);
+  var st = readStats(dec);
+  var crcs = checkAllCRCs(dec);
+
+  // Swap Force 2KB switcher & single-half label
+  var swapBar = $("se-swap-bar");
+  if (ed.is2KB) {
+    swapBar.style.display = "";
+    var cid0 = u16le(ed.halves[0].dec, 0x10), cid1 = u16le(ed.halves[1].dec, 0x10);
+    $("se-half-0").className = "se-swbtn" + (ed.activeHalf === 0 ? " active" : "");
+    $("se-half-1").className = "se-swbtn" + (ed.activeHalf === 1 ? " active" : "");
+    $("se-half-0").textContent = "Top Half (ID " + cid0 + ")";
+    $("se-half-1").textContent = "Bottom Half (ID " + cid1 + ")";
+    $("se-swap-note").textContent = ed.activeHalf === 0
+      ? "Top Half stores Gold, XP/Level, Hats, Nickname, Playtime, and Top Upgrades/Path."
+      : "Bottom Half stores Bottom Upgrades/Path & Bottom progress. Gold/XP/Nick/Hat/Playtime belong to Top Half.";
+    $("se-half-0").style.display = ""; $("se-half-1").style.display = "";
+  } else if (info.isSwapper) {
+    swapBar.style.display = "";
+    $("se-half-0").style.display = "none";
+    $("se-half-1").style.display = "none";
+    $("se-swap-note").textContent = info.isSwapTop
+      ? "Swap Force Top Half (ID " + charId + "): stores Gold, XP/Level, Hats, Nickname, Playtime & Top Upgrades (3 Base, 2 Path, Soul Gem)."
+      : "Swap Force Bottom Half (ID " + charId + "): stores Bottom Upgrades (3 Base, 2 Path, Soul Gem). Gold/XP/Nick/Hat/Playtime live on Top Half.";
+  } else {
+    swapBar.style.display = "none";
+  }
+
+  var isBottomHalf = (ed.is2KB && ed.activeHalf === 1) || info.isSwapBottom;
+  $("se-top-only-note").style.display = isBottomHalf ? "" : "none";
+
+  // Figure Protection Safety Banner (Hard Lock for Crystals/Traps/Items; Soft Lock for Imaginators/Vehicles)
+  var imagLocked = info.hardLocked || (info.softLocked && !ed.imagUnlocked);
+  $("se-imag-warn").style.display = (info.hardLocked || info.softLocked) ? "" : "none";
+  if (info.hardLocked) {
+    $("se-imag-text").textContent = info.isCrystal
+      ? "Creation Crystal (ID " + charId + "): Locked read-only to prevent corrupting crystal data. Backups & Revert still work."
+      : (info.isTrap
+          ? "Trap / Villain (ID " + charId + "): Not a Skylander — locked read-only. Backups & Revert still work."
+          : "Magic Item / Pack (ID " + charId + "): Not a Skylander — locked read-only. Backups & Revert still work.");
+    $("se-imag-unlock").style.display = "none";
+  } else if (info.softLocked) {
+    $("se-imag-text").textContent = info.isVehicle
+      ? "SuperChargers Vehicle (ID " + charId + "): Uses garage upgrades — protected by default."
+      : "Imaginators Sensei / Gen 6 figure (ID " + charId + "): Protected by default to prevent dump corruption.";
+    $("se-imag-unlock").style.display = "";
+    $("se-imag-unlock").textContent = ed.imagUnlocked ? "Re-Lock Safety Shield" : "Unlock Advanced Override";
+  }
+
+  // Auto-Max buttons
+  $("se-automax-a").disabled = imagLocked;
+  $("se-automax-b").disabled = imagLocked;
+
+  // Identity & Mode Badges
+  var uidStr = hex2(dec[0]) + hex2(dec[1]) + hex2(dec[2]) + hex2(dec[3]);
+  $("se-meta-id").textContent = "ID " + charId + " · Var 0x" + hex4(variantId) + " · UID " + uidStr + " · Code " + computeToyCode(dec);
+  $("se-meta-mode").textContent = (half.fresh ? "FRESH" : (half.origEncrypted ? "ENCRYPTED" : "DECRYPTED")) +
+    " · Active Area " + st.activeArea + " (seq " + st.seq0 + "/" + st.seq1 + ")";
+
+  function badgeHtml(lbl, obj, empty) {
+    var cls = empty ? "se-cb empty" : (obj.ok ? "se-cb pass" : "se-cb fail");
+    return '<span class="' + cls + '">' + lbl + " " + (empty ? "EMPTY" : (obj.ok ? "PASS" : "FAIL")) + "</span>";
+  }
+  $("se-crc-strip").innerHTML =
+    badgeHtml("T0", crcs.t0, false) +
+    badgeHtml("A0·T1", crcs.a0.t1, crcs.a0.empty) +
+    badgeHtml("A0·T2", crcs.a0.t2, crcs.a0.empty) +
+    badgeHtml("A0·T3", crcs.a0.t3, crcs.a0.empty) +
+    badgeHtml("A1·T1", crcs.a1.t1, crcs.a1.empty) +
+    badgeHtml("A1·T2", crcs.a1.t2, crcs.a1.empty) +
+    badgeHtml("A1·T3", crcs.a1.t3, crcs.a1.empty) +
+    badgeHtml("A2·T6", crcs.a2.t6, crcs.a2.empty) +
+    badgeHtml("A3·T6", crcs.a3.t6, crcs.a3.empty);
+
+  // Stats
+  $("se-gold").value = st.gold;
+  $("se-xp-ssa").value = st.xpSsa;
+  $("se-xp-giants").value = st.xpGiants;
+  $("se-xp-swap").value = st.xpSwap;
+  $("se-safe-mode").checked = ed.safeMode;
+  $("se-xp-giants").disabled = ed.safeMode || imagLocked;
+  $("se-xp-swap").disabled = ed.safeMode || imagLocked;
+  var totalXp = ed.safeMode ? Math.min(33000, st.xpSsa) : st.totalXp;
+  $("se-lv-badge").textContent = "Level " + xpToLevel(totalXp) + " (" + totalXp.toLocaleString() + " XP)";
+
+  $("se-nick").value = st.nick;
+  $("se-nick-count").textContent = st.nick.length + "/15";
+
+  // Unified Hat selector
+  $("se-hat-id").value = st.hatId;
+  var hatSel = $("se-hat-sel");
+  hatSel.value = "";
+  for (var hi = 0; hi < hatSel.options.length; hi++) {
+    if (+hatSel.options[hi].value === st.hatId) { hatSel.selectedIndex = hi; break; }
+  }
+
+  var hrs = Math.floor(st.playtime / 3600);
+  var mins = Math.floor((st.playtime % 3600) / 60);
+  var secs = st.playtime % 60;
+  $("se-pt-h").value = hrs;
+  $("se-pt-m").value = mins;
+  $("se-pt-s").value = secs;
+
+  $("se-hp").value = st.heroPoints;
+  $("se-hp").disabled = imagLocked;
+
+  // Upgrades (adapts to Swapper Half packed layout vs Standard + Extra Area +0x06 upgrades)
+  var upg = st.upgrades;
+  var ex = st.extraUpgrades;
+  var pathVal = !(upg & 0x0001) ? "none" : ((upg & 0x0002) ? "right" : "left");
+  $("se-path").value = pathVal;
+  $("se-path").disabled = imagLocked;
+
+  var isSwap = info.isSwapper;
+  $("se-u-b4-wrap").style.display = isSwap ? "none" : "";
+  $("se-u-p3-wrap").style.display = isSwap ? "none" : "";
+  $("se-extra-upg-card").style.display = isSwap ? "none" : "";
+  $("se-u-wp-lbl").textContent = info.isImaginator ? "Sky-Chi Power (+0x06 b0)" : "Wow Pow (Series 2/3/4 · +0x06 b0)";
+
+  var mapBits = isSwap ? [
+    ["se-u-b1", 0x0004], ["se-u-b2", 0x0008], ["se-u-b3", 0x0010],
+    ["se-u-p1", 0x0020], ["se-u-p2", 0x0040], ["se-u-sg", 0x0080]
+  ] : [
+    ["se-u-b1", 0x0004], ["se-u-b2", 0x0008], ["se-u-b3", 0x0010], ["se-u-b4", 0x0020],
+    ["se-u-p1", 0x0040], ["se-u-p2", 0x0080], ["se-u-p3", 0x0100], ["se-u-sg", 0x0200]
+  ];
+  for (var ui = 0; ui < mapBits.length; ui++) {
+    var el = $(mapBits[ui][0]);
+    if (el) { el.checked = !!(upg & mapBits[ui][1]); el.disabled = imagLocked; }
+  }
+  var extraBits = [
+    ["se-u-wp", 0x01], ["se-u-ap1", 0x02], ["se-u-ap2", 0x04], ["se-u-ap3", 0x08]
+  ];
+  for (var ei = 0; ei < extraBits.length; ei++) {
+    var eel = $(extraBits[ei][0]);
+    if (eel) { eel.checked = !!(ex & extraBits[ei][1]); eel.disabled = ed.safeMode || imagLocked; }
+  }
+  $("se-upg-hex").textContent = "0x" + hex4(upg) + " · Extra 0x" + hex2(ex);
+  $("se-upg-max-l").disabled = imagLocked;
+  $("se-upg-max-r").disabled = imagLocked;
+  $("se-upg-clr").disabled = imagLocked;
+
+  // 32 SSA Heroic Challenges + 18 Giants Heroic Challenges
+  var cbs = $("se-heroics-list").querySelectorAll("input[data-hbit]");
+  var hCount = 0;
+  for (var ci = 0; ci < cbs.length; ci++) {
+    var bit = +cbs[ci].getAttribute("data-hbit");
+    var on = !!((st.heroics >>> bit) & 1);
+    cbs[ci].checked = on;
+    cbs[ci].disabled = imagLocked;
+    if (on) hCount++;
+  }
+  var ghAll = (st.giantsHeroics & 0x03ffff) === 0x03ffff;
+  $("se-gh-all").checked = ghAll;
+  $("se-gh-all").disabled = ed.safeMode || imagLocked;
+  $("se-h-count").textContent = hCount + "/32 SSA" + (ghAll ? " + 18/18 Giants" : "");
+  $("se-h-all").disabled = imagLocked;
+  $("se-h-none").disabled = imagLocked;
+  $("se-reset-btn").disabled = imagLocked;
+
+  // CRC diagnostics table
+  var rows = [
+    ["Type 0 (Sector 0)", crcs.t0, false],
+    ["Area 0 · Type 1 (Header)", crcs.a0.t1, crcs.a0.empty],
+    ["Area 0 · Type 2 (Data 1)", crcs.a0.t2, crcs.a0.empty],
+    ["Area 0 · Type 3 (Data 2)", crcs.a0.t3, crcs.a0.empty],
+    ["Area 1 · Type 1 (Header)", crcs.a1.t1, crcs.a1.empty],
+    ["Area 1 · Type 2 (Data 1)", crcs.a1.t2, crcs.a1.empty],
+    ["Area 1 · Type 3 (Data 2)", crcs.a1.t3, crcs.a1.empty],
+    ["Area 2 · Type 6 (Ext 0)", crcs.a2.t6, crcs.a2.empty],
+    ["Area 3 · Type 6 (Ext 1)", crcs.a3.t6, crcs.a3.empty]
+  ];
+  var html = "";
+  for (var ri = 0; ri < rows.length; ri++) {
+    var r = rows[ri];
+    var stTxt = r[2] ? "EMPTY" : (r[1].ok ? "PASS" : "FAIL");
+    var stCls = r[2] ? "empty" : (r[1].ok ? "pass" : "fail");
+    html += "<tr><td>" + r[0] + "</td><td>0x" + hex4(r[1].stored) + "</td><td>0x" + hex4(r[1].calc) +
+      '</td><td><span class="se-cb ' + stCls + '">' + stTxt + "</span></td></tr>";
+  }
+  $("se-crc-table").innerHTML = html;
+
+  if (ed.tab === "hex") renderHexView();
+}
+
+function readFormStats() {
+  var half = curHalf();
+  var dec = half ? half.dec : null;
+  var info = dec ? classifyFigure(u16le(dec, 0x10), u16le(dec, 0x1c), ed.fig) : { isSwapper: false };
+  var isSwap = info.isSwapper;
+
+  var upg = 0;
+  var pathVal = $("se-path").value;
+  if (pathVal === "left") upg |= 0x0001;
+  else if (pathVal === "right") upg |= 0x0003;
+
+  var mapBits = isSwap ? [
+    ["se-u-b1", 0x0004], ["se-u-b2", 0x0008], ["se-u-b3", 0x0010],
+    ["se-u-p1", 0x0020], ["se-u-p2", 0x0040], ["se-u-sg", 0x0080]
+  ] : [
+    ["se-u-b1", 0x0004], ["se-u-b2", 0x0008], ["se-u-b3", 0x0010], ["se-u-b4", 0x0020],
+    ["se-u-p1", 0x0040], ["se-u-p2", 0x0080], ["se-u-p3", 0x0100], ["se-u-sg", 0x0200]
+  ];
+  for (var i = 0; i < mapBits.length; i++) {
+    if ($(mapBits[i][0]).checked) upg |= mapBits[i][1];
+  }
+
+  var extraUpg = 0;
+  if (!isSwap) {
+    if ($("se-u-wp").checked) extraUpg |= 0x01;
+    if ($("se-u-ap1").checked) extraUpg |= 0x02;
+    if ($("se-u-ap2").checked) extraUpg |= 0x04;
+    if ($("se-u-ap3").checked) extraUpg |= 0x08;
+  }
+
+  var heroics = 0;
+  var cbs = $("se-heroics-list").querySelectorAll("input[data-hbit]");
+  for (var j = 0; j < cbs.length; j++) {
+    if (cbs[j].checked) heroics = (heroics | (1 << (+cbs[j].getAttribute("data-hbit")))) >>> 0;
+  }
+  var giantsHeroics = $("se-gh-all").checked ? 0x03ffff : 0;
+
+  var hrs = Math.max(0, parseInt($("se-pt-h").value, 10) || 0);
+  var mins = Math.max(0, Math.min(59, parseInt($("se-pt-m").value, 10) || 0));
+  var secs = Math.max(0, Math.min(59, parseInt($("se-pt-s").value, 10) || 0));
+
+  return {
+    gold: parseInt($("se-gold").value, 10) || 0,
+    xpSsa: parseInt($("se-xp-ssa").value, 10) || 0,
+    xpGiants: parseInt($("se-xp-giants").value, 10) || 0,
+    xpSwap: parseInt($("se-xp-swap").value, 10) || 0,
+    nick: $("se-nick").value || "",
+    hatId: parseInt($("se-hat-id").value, 10) || 0,
+    playtime: (hrs * 3600 + mins * 60 + secs) >>> 0,
+    heroPoints: parseInt($("se-hp").value, 10) || 0,
+    upgrades: upg,
+    extraUpgrades: extraUpg,
+    heroics: heroics,
+    giantsHeroics: giantsHeroics
+  };
+}
+
+function onFormChange() {
+  var half = curHalf();
+  if (!half) return;
+  half.dec = applyStatsToDec(half.dec, readFormStats(), ed.safeMode);
+  half.fresh = false;
+  renderEditor();
+}
+
+function renderHexView() {
+  var half = curHalf();
+  var pre = $("se-hex-grid");
+  if (!half || !pre) return;
+  var bytes = ed.hexEncrypted ? encryptDump1K(half.dec) : half.dec;
+  $("se-hex-dec").className = "se-swbtn" + (!ed.hexEncrypted ? " active" : "");
+  $("se-hex-enc").className = "se-swbtn" + (ed.hexEncrypted ? " active" : "");
+  var lines = [];
+  for (var b = 0; b < 64; b++) {
+    var off = b * 16;
+    var cls = "se-hx-row";
+    if (b < 2) cls += " s0";
+    else if (isSectorTrailer(b)) cls += " tr";
+    else if ((b >= 8 && b <= 16) || (b >= 36 && b <= 44)) cls += " a0";
+    else if ((b >= 17 && b <= 21) || (b >= 45 && b <= 49)) cls += " a2";
+    var hexParts = [], asc = "";
+    for (var i = 0; i < 16; i++) {
+      var v = bytes[off + i];
+      hexParts.push(hex2(v));
+      asc += (v >= 32 && v <= 126) ? String.fromCharCode(v) : ".";
+    }
+    var escAsc = asc.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    lines.push('<div class="' + cls + '"><span class="se-hx-b">' + hex2(b) + '</span> ' +
+      hexParts.slice(0, 8).join(" ") + "  " + hexParts.slice(8, 16).join(" ") +
+      ' <span class="se-hx-a">' + escAsc + "</span></div>");
+  }
+  pre.innerHTML = lines.join("");
+}
+
+function buildOutputBytes(encrypt) {
+  var half = curHalf();
+  if (half && !half.fresh && document.activeElement && /^(INPUT|SELECT)$/i.test(document.activeElement.tagName)) {
+    half.dec = applyStatsToDec(half.dec, readFormStats(), ed.safeMode);
+  }
+  if (ed.is2KB) {
+    var out = new Uint8Array(2048);
+    out.set(encrypt ? encryptDump1K(ed.halves[0].dec) : ed.halves[0].dec, 0);
+    out.set(encrypt ? encryptDump1K(ed.halves[1].dec) : ed.halves[1].dec, 1024);
+    return out;
+  }
+  return encrypt ? encryptDump1K(ed.halves[0].dec) : new Uint8Array(ed.halves[0].dec);
+}
+
+function exportDump(encrypt) {
+  var half = curHalf();
+  if (!half) return;
+  var bytes = buildOutputBytes(encrypt);
+  var base = (ed.filename || "skylander.sky").replace(/\.(sky|bin|dump|dmp|mfd)$/i, "");
+  var outName = base + (encrypt ? "" : "_dec") + ".sky";
+  var blob = new Blob([bytes], { type: "application/octet-stream" });
+  var a = document.createElement("a");
+  var url = URL.createObjectURL(blob);
+  a.href = url; a.download = outName;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  showEdStatus("Exported " + outName + " (" + bytes.length + " B, " + (encrypt ? "Encrypted" : "Decrypted") + ")", false);
+}
+
+
+function loadXboxBackups() {
+  var card = $("se-bak-card"), list = $("se-bak-list");
+  if (!card || !list) return;
+  if (!ed.fig || !ed.liveApi) { card.style.display = "none"; return; }
+  card.style.display = "";
+  list.innerHTML = '<div class="se-note">Checking backups on Xbox 360...</div>';
+  fetch("/api/backups?i=" + ed.fig.id, { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (res) {
+      if (!res.ok || !res.slots || !res.slots.length) {
+        list.innerHTML = '<div class="se-note">No backups yet. A backup is saved automatically to Hdd1:\\The Static Rift\\EditorBackups\\ before every save.</div>';
+        return;
+      }
+      list.textContent = "";
+      for (var i = 0; i < res.slots.length; i++) {
+        (function (slot, label) {
+          var row = document.createElement("div");
+          row.className = "se-row";
+          row.style.marginBottom = "7px";
+          var txt = document.createElement("span");
+          txt.style.flex = "1"; txt.style.fontSize = "12px"; txt.style.color = "#eef3ff";
+          txt.textContent = label;
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "se-mini"; btn.textContent = "Revert";
+          btn.onclick = function () { revertXboxBackup(slot, label); };
+          row.appendChild(txt); row.appendChild(btn);
+          list.appendChild(row);
+        })(res.slots[i][0], res.slots[i][1]);
+      }
+    })
+    .catch(function () {
+      list.innerHTML = '<div class="se-note">Backups unavailable (requires updated KaosByteDSL.xex).</div>';
+    });
+}
+
+function revertXboxBackup(slot, label) {
+  if (!ed.fig || !ed.liveApi) return;
+  if (!window.confirm("Revert " + ed.fig.name + " to " + label + "?")) return;
+  fetch("/api/revert?i=" + ed.fig.id + "&s=" + slot, { method: "POST" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (res) {
+      showEdStatus(res.msg || "Reverted backup!", !res.ok);
+      if (res.ok) {
+        return fetch("/api/dump?i=" + ed.fig.id, { cache: "no-store" })
+          .then(function (r2) { return r2.arrayBuffer(); })
+          .then(function (buf) { loadBufferIntoEditor(buf, ed.filename, true); });
+      }
+    })
+    .catch(function (err) { showEdStatus("Revert failed (" + err.message + ")", true); });
+}
+
+function saveToXbox() {
+  if (!ed.fig || !ed.liveApi || !curHalf()) return;
+  var bytes = buildOutputBytes(true);
+  var btn = $("se-save-xbox");
+  btn.disabled = true; btn.textContent = "Saving...";
+  fetch("/api/dump?i=" + ed.fig.id, {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: bytes
+  }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json().catch(function () { return { ok: true, msg: "Saved to Xbox 360" }; });
+  }).then(function (res) {
+    btn.disabled = false; btn.textContent = "Save to Xbox";
+    showEdStatus(res.msg || "Saved to Xbox 360 & reloaded portal!", !res.ok); loadXboxBackups();
+  }).catch(function (err) {
+    btn.disabled = false; btn.textContent = "Save to Xbox";
+    showEdStatus("Xbox save failed (" + err.message + "). Use Export .sky instead.", true);
+  });
+}
+
+function openSaveEditor(fig) {
+  ed.fig = fig || null;
+  ed.open = true;
+  ed.liveApi = false;
+  showEdStatus("", false);
+  setEditorTab("stats");
+  $("se-modal").className = "shown";
+  $("se-modal").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  renderEditor();
+
+  if (fig && typeof fig.id === "number") {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 1800);
+    fetch("/api/dump?i=" + fig.id, { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        clearTimeout(timer);
+        if (!r.ok) throw new Error("no-api");
+        return r.arrayBuffer();
+      })
+      .then(function (buf) {
+        if (ed.open && ed.fig === fig && (buf.byteLength === 1024 || buf.byteLength === 2048)) {
+          loadBufferIntoEditor(buf, fig.name.replace(/[^a-z0-9_-]+/gi, "_") + ".sky", true);
+        }
+      })
+      .catch(function () { clearTimeout(timer); });
+  }
+}
+
+function closeSaveEditor() {
+  ed.open = false;
+  $("se-modal").className = "";
+  $("se-modal").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+function initSaveEditorUI() {
+  var openFromHeader = $("se-open-hdr");
+  if (openFromHeader) openFromHeader.onclick = function () { openSaveEditor(null); };
+
+  var openFromSheet = $("se-open-sheet");
+  if (openFromSheet) openFromSheet.onclick = function () {
+    var fig = window.__kaosGetCurrentFigure ? window.__kaosGetCurrentFigure() : null;
+    if (window.__kaosCloseSheet) window.__kaosCloseSheet();
+    openSaveEditor(fig);
+  };
+
+  $("se-close").onclick = closeSaveEditor;
+  $("se-tab-stats").onclick = function () { setEditorTab("stats"); };
+  $("se-tab-upgrades").onclick = function () { setEditorTab("upgrades"); };
+  $("se-tab-hex").onclick = function () { setEditorTab("hex"); };
+
+  function handleFileInput(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { loadBufferIntoEditor(r.result, f.name, false); };
+    r.readAsArrayBuffer(f);
+    ev.target.value = "";
+  }
+  $("se-file").onchange = handleFileInput;
+  $("se-file-top").onchange = handleFileInput;
+
+  $("se-load-tpl").onclick = function () {
+    var cid = (ed.fig && ed.fig.id) ? ed.fig.id : 0;
+    var d = makeTemplateDump1K(cid);
+    loadBufferIntoEditor(encryptDump1K(d).buffer, (ed.fig ? ed.fig.name.replace(/[^a-z0-9_-]+/gi, "_") : "sample_figure") + ".sky", false);
+  };
+
+  $("se-half-0").onclick = function () { if (ed.is2KB) { ed.activeHalf = 0; renderEditor(); } };
+  $("se-half-1").onclick = function () { if (ed.is2KB) { ed.activeHalf = 1; renderEditor(); } };
+  $("se-imag-unlock").onclick = function () { ed.imagUnlocked = !ed.imagUnlocked; renderEditor(); };
+
+  // One-Tap Auto-Max Skylander (Path A or Path B)
+  function runAutoMax(pathChoice) {
+    var half = curHalf();
+    if (!half) return;
+    half.dec = autoMaxDec(half.dec, pathChoice, ed.safeMode, ed.fig);
+    half.fresh = false;
+    showEdStatus("Auto-Maxed (" + (pathChoice === "right" ? "Path B" : "Path A") + "): 65,000 Gold, " +
+      (ed.safeMode ? "Lv 10 (SSA Safe)" : "Lv 20 (197,500 XP)") + ", All Upgrades + Wow Pow + Heroics!", false);
+    renderEditor();
+  }
+  $("se-automax-a").onclick = function () { runAutoMax("left"); };
+  $("se-automax-b").onclick = function () { runAutoMax("right"); };
+
+  var changeIds = ["se-gold", "se-xp-ssa", "se-xp-giants", "se-xp-swap", "se-nick", "se-hat-id",
+    "se-pt-h", "se-pt-m", "se-pt-s", "se-hp", "se-path", "se-gh-all",
+    "se-u-b1", "se-u-b2", "se-u-b3", "se-u-b4", "se-u-p1", "se-u-p2", "se-u-p3", "se-u-sg",
+    "se-u-wp", "se-u-ap1", "se-u-ap2", "se-u-ap3"];
+  for (var i = 0; i < changeIds.length; i++) {
+    var el = $(changeIds[i]);
+    if (el) el.onchange = onFormChange;
+  }
+  $("se-nick").oninput = function () { $("se-nick-count").textContent = this.value.length + "/15"; };
+  $("se-hat-sel").onchange = function () {
+    if (this.value !== "") { $("se-hat-id").value = this.value; onFormChange(); }
+  };
+  $("se-safe-mode").onchange = function () {
+    ed.safeMode = this.checked;
+    onFormChange();
+  };
+  $("se-gold-max").onclick = function () { $("se-gold").value = 65000; onFormChange(); };
+  $("se-hp-max").onclick = function () { $("se-hp").value = 100; onFormChange(); };
+
+  function setPresetLevel(lv) {
+    var tot = LEVEL_XP[lv - 1] || 0;
+    if (ed.safeMode && tot > 33000) tot = 33000;
+    var ssa = Math.min(33000, tot);
+    var rem = tot - ssa;
+    var gia = Math.min(63500, rem);
+    var swp = Math.min(101000, rem - gia);
+    $("se-xp-ssa").value = ssa;
+    $("se-xp-giants").value = gia;
+    $("se-xp-swap").value = swp;
+    onFormChange();
+  }
+  $("se-lv-1").onclick = function () { setPresetLevel(1); };
+  $("se-lv-10").onclick = function () { setPresetLevel(10); };
+  $("se-lv-15").onclick = function () { setPresetLevel(15); };
+  $("se-lv-20").onclick = function () { setPresetLevel(20); };
+
+  $("se-upg-max-l").onclick = function () {
+    $("se-path").value = "left";
+    ["se-u-b1","se-u-b2","se-u-b3","se-u-b4","se-u-p1","se-u-p2","se-u-p3","se-u-sg","se-u-wp","se-u-ap1","se-u-ap2","se-u-ap3"].forEach(function (id) { $(id).checked = true; });
+    onFormChange();
+  };
+  $("se-upg-max-r").onclick = function () {
+    $("se-path").value = "right";
+    ["se-u-b1","se-u-b2","se-u-b3","se-u-b4","se-u-p1","se-u-p2","se-u-p3","se-u-sg","se-u-wp","se-u-ap1","se-u-ap2","se-u-ap3"].forEach(function (id) { $(id).checked = true; });
+    onFormChange();
+  };
+  $("se-upg-clr").onclick = function () {
+    $("se-path").value = "none";
+    ["se-u-b1","se-u-b2","se-u-b3","se-u-b4","se-u-p1","se-u-p2","se-u-p3","se-u-sg","se-u-wp","se-u-ap1","se-u-ap2","se-u-ap3"].forEach(function (id) { $(id).checked = false; });
+    onFormChange();
+  };
+
+  $("se-h-all").onclick = function () {
+    var cbs = $("se-heroics-list").querySelectorAll("input[data-hbit]");
+    for (var k = 0; k < cbs.length; k++) cbs[k].checked = true;
+    if (!ed.safeMode) $("se-gh-all").checked = true;
+    onFormChange();
+  };
+  $("se-h-none").onclick = function () {
+    var cbs = $("se-heroics-list").querySelectorAll("input[data-hbit]");
+    for (var k = 0; k < cbs.length; k++) cbs[k].checked = false;
+    $("se-gh-all").checked = false;
+    onFormChange();
+  };
+
+  $("se-hex-dec").onclick = function () { ed.hexEncrypted = false; renderHexView(); };
+  $("se-hex-enc").onclick = function () { ed.hexEncrypted = true; renderHexView(); };
+  $("se-fix-crc").onclick = function () {
+    var half = curHalf(); if (!half) return;
+    half.dec = fixAllCRCsInPlace(half.dec);
+    showEdStatus("Recalculated all CRCs (T0, T1, T2, T3, T6).", false);
+    renderEditor();
+  };
+  $("se-reset-btn").onclick = function () {
+    var half = curHalf(); if (!half) return;
+    if (!window.confirm("Reset this figure's save data? Identity/UID stays intact; all stats, upgrades, and nicknames will be wiped.")) return;
+    half.dec = resetFigureDec(half.dec);
+    half.fresh = true;
+    showEdStatus("Figure save areas cleanly reset (Sector 0 identity preserved).", false);
+    renderEditor();
+  };
+
+  $("se-export-enc").onclick = function () { exportDump(true); };
+  $("se-export-dec").onclick = function () { exportDump(false); };
+  $("se-save-xbox").onclick = saveToXbox;
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSaveEditorUI);
+else initSaveEditorUI();
+})();
+
 </script>
 </body>
 </html>

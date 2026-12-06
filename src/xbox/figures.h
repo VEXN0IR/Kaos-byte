@@ -126,6 +126,13 @@ class FigureLibrary {
   // ("<root>\Backups\..."), never overwriting an older backup.
   bool Save(int id, const sp::u8* data /* sp::kFigureSize */);
 
+  // Editor backup & revert system (<root>\EditorBackups\...):
+  // slot 0 = .orig.bak (first untouched copy, never overwritten), slots 1..5 = rolling history.
+  bool BackupBeforeEdit(int id);
+  bool HasEditorBackup(int id, int slot) const;
+  bool LoadEditorBackup(int id, int slot, sp::u8* out /* sp::kFigureSize */) const;
+  bool RestoreEditorBackup(int id, int slot);
+
  private:
   struct Entry {
     char rel[kRelLen];
